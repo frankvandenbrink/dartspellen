@@ -5,15 +5,15 @@
   const SPREADS = [['Precies raak', 0], ['Geoefende hand', 14], ['Gemiddelde hand', 28], ['Losse pols', 45]];
   const LEVELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
   const ABOUT = { makkelijk: 'Een pijl in het vak ernaast telt ook als treffer.', normaal: 'Alleen een pijl in het goede vak telt.', moeilijk: 'Ze lopen veel sneller. Een renner is in 16 seconden bij het huis.' };
-  let names = Spelers.load(store.get('names', ['Speler 1', 'Speler 2']), 1, 6), level = store.get('level', 'normaal'), spread = store.get('spread', 14);
+  let names = Spelers.load(store.get('names', ['Speler 1', 'Speler 2']), 6), level = store.get('level', 'normaal'), spread = store.get('spread', 14);
   let s = null, paused = false, shoutTimer = 0, last = performance.now(), nextGroan = 4;
 
   function shout(big, small = '', secs = 2.6) { $('#shout').innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); shoutTimer = secs; }
 
   function sideSetup() {
     return `<h1 class="title">Zombies op het bord</h1><p>De doden lopen op jullie huis af. Gooi op hun nummer voordat ze binnen zijn. Jullie zijn één team: om de beurt drie pijlen, samen vijf levens. Ze lopen altijd door, ook als je je pijlen haalt.</p>
-      <form id="setup" style="display:contents"><div class="names">${names.map((n, i) => `<input data-name="${i}" value="${esc(n)}" maxlength="14" aria-label="Naam van speler ${i + 1}">`).join('')}</div>
-      ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${names.length > 5 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${names.length < 2 ? ' disabled' : ''}>Speler eraf</button></div>
+      <form id="setup" style="display:contents"><div class="names">${names.map((n, i) => `<div><input data-name="${i}" value="${esc(n)}" maxlength="14" placeholder="Naam" aria-label="Naam van speler ${i + 1}">${Spelers.cross(i, n)}</div>`).join('')}</div>
+      ${Spelers.chips()}
       <fieldset class="levels"><legend>Moeilijkheid</legend>${Object.entries(LEVELS).map(([v, t]) => `<label><input type="radio" name="level" value="${v}"${v === level ? ' checked' : ''}>${t}</label>`).join('')}</fieldset>
       <p>${ABOUT[level]}</p><div class="spacer"></div>${linkForm()}
       <p>Elke beurt komen er drie bij. Een dubbel raakt er twee, een triple drie. De 25 is een granaat bij het huis, de roos raakt het hele kerkhof.</p>
@@ -64,7 +64,7 @@
   }
   // Pijlen uit het bord: de volgende mag
   function takeout() { if (s && !s.result && s.phase === 'ophalen') { const ev = Engine.nextPlayer(s); Sound.play('beurt'); handle(ev); render(); } }
-  function start() { Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); s = Engine.newGame(names.map((n, i) => n.trim() || 'Speler ' + (i + 1)), level); Spelers.remember(names); Spelers.begin('zombies'); paused = false; shout('Golf 1', 'Daar komen ze.', 3.5); Sound.play('golf'); render(); }
+  function start() { names = Spelers.ready(names); if (!names.length) return; Spelers.save(names); Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); s = Engine.newGame(names, level); Spelers.remember(names); Spelers.begin('zombies'); paused = false; shout('Golf 1', 'Daar komen ze.', 3.5); Sound.play('golf'); render(); }
 
   /* Verbinding met het echte bord */
   let status = 'zoeken', link = null, address = BoardLink.address();
@@ -91,7 +91,6 @@
     next: takeout, again: start,
     pause() { paused = !paused; render(); }, sound() { Sound.toggle(); render(); },
     stop() { if (s.result || confirm('Dit potje stoppen?')) { s = null; $('#shout').innerHTML = ''; Scene.clear(); render(); } },
-    add() { names.push('Speler ' + (names.length + 1)); Spelers.save(names); render(); }, remove() { names.pop(); Spelers.save(names); render(); },
   };
   $('#yard').addEventListener('click', e => { const p = Board.scatter(Scene.toBoard(e.clientX, e.clientY), spread); receiveDart({ ...Board.segmentAt(p.x, p.y), x: p.x, y: p.y }); });
   $('#side').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](); });

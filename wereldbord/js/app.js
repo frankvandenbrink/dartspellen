@@ -14,7 +14,7 @@
 
   let setup = store.get('setup', [{ name: 'Speler 1', level: 'normaal' }, { name: 'Speler 2', level: 'normaal' }]);
   const levels = store.get('levels', Object.fromEntries(setup.map(p => [p.name, p.level]))), withLevel = names => names.map(name => ({ name, level: levels[name] || 'normaal' }));
-  setup = withLevel(Spelers.load(setup.map(p => p.name), 2, 4));
+  setup = withLevel(Spelers.load(setup.map(p => p.name), 4));
   // Wie meedoet geldt voor alle spellen, het niveau alleen voor dit spel
   function keep(level = true) { if (level) { for (const p of setup) levels[p.name] = p.level; store.set('levels', levels); } Spelers.save(setup.map(p => p.name)); }
   Spelers.init({ min: 2, max: 4, get: () => setup.map(p => p.name), set(names) { keep(); setup = withLevel(names); keep(false); render(); } });
@@ -148,12 +148,12 @@
   }
 
   function sideSetup() {
-    const L = LENGTH[setup.length];
+    const L = LENGTH[Math.max(2, setup.length)];
     return `<form class="setup" id="setup"><h1>Wereldbord</h1><p>Gooi op een nummer om dat land te versterken of te veroveren.</p>
       ${setup.map((p, i) => `<div class="player c${i}"><span class="chip"><svg viewBox="-10 -14 20 26" aria-hidden="true"><path d="${PAWN}"/></svg></span>
-        <input data-name="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Naam van speler ${i + 1}">
-        <select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
-      ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${setup.length > 3 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${setup.length < 3 ? ' disabled' : ''}>Speler eraf</button></div>
+        <input data-name="${i}" value="${esc(p.name)}" maxlength="14" placeholder="Naam" aria-label="Naam van speler ${i + 1}">
+        <select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${t}</option>`).join('')}</select>${Spelers.cross(i, p.name)}</div>`).join('')}
+      ${Spelers.chips()}
       <p>Een beginner krijgt bij elke treffer 1 leger extra kracht. Bij een gevorderde telt elke treffer 1 minder, met minstens 1.</p>
       <div class="spacer"></div>${linkForm()}
       <p>Jullie spelen ${L.rounds} rondes. Wie dan de meeste landen heeft, wint. Met ${L.goal} landen win je meteen.</p>
@@ -242,7 +242,7 @@
     commit(Rules.throwDart(game, dart)); animate(game.darts.at(-1), before); return true;
   }
   const fullscreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
-  function start() { if (real) fullscreen(); keep(); Spelers.remember(setup.map(p => p.name)); Spelers.begin('wereldbord'); game = Rules.newGame(setup.map((p, i) => ({ ...p, name: p.name.trim() || 'Speler ' + (i + 1) }))); history = []; store.set('game', game); render(); }
+  function start() { keep(); const names = Spelers.ready(setup.map(p => p.name)); if (names.length < 2) return; setup = withLevel(names); if (real) fullscreen(); keep(); Spelers.remember(setup.map(p => p.name)); Spelers.begin('wereldbord'); game = Rules.newGame(setup.map((p, i) => ({ ...p, name: p.name }))); history = []; store.set('game', game); render(); }
 
 
   /* Verbinding met het echte bord */
@@ -274,8 +274,6 @@
     again: start,
     practice: () => { practice = !practice; render(); },
     full: () => { if (document.fullscreenElement) document.exitFullscreen(); else fullscreen(); },
-    add: () => { setup.push({ name: 'Speler ' + (setup.length + 1), level: 'normaal' }); keep(); render(); },
-    remove: () => { setup.pop(); keep(); render(); },
   };
 
   $('#side').addEventListener('click', e => {

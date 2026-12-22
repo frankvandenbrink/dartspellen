@@ -5,23 +5,26 @@
 @font-face { font-family: Jersey; src: url(eendenjacht/fonts/jersey10.woff2) format('woff2'); }
 @font-face { font-family: Bowlby; src: url(zombies/fonts/bowlby.woff2) format('woff2'); }
 @font-face { font-family: Titan; src: url(de-piek/fonts/titan.woff2) format('woff2'); }
+@font-face { font-family: Oleo; src: url(kaasalarm/fonts/oleo.woff2) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 html { font-size: clamp(11px, min(.9vw, 1.6vh), 40px); }
-body { height: 100vh; display: grid; grid-template: repeat(2, 1fr) auto / repeat(2, 1fr); font-family: Archivo, sans-serif; }
-a { display: flex; flex-direction: column; justify-content: flex-end; color: inherit; text-decoration: none; padding: 2rem; background-size: cover; background-position: 20% center; position: relative; }
+body { height: 100vh; display: grid; grid-template: repeat(2, 1fr) / repeat(3, minmax(0, 1fr)); font-family: Archivo, sans-serif; }
+a { display: flex; flex-direction: column; justify-content: flex-end; color: inherit; text-decoration: none; padding: 1.6rem; background-size: cover; background-position: 20% center; position: relative; }
 a div { position: relative; padding: 1.4rem 1.8rem; width: min(38rem, 100%); }
 h2 { font-size: 4.6rem; line-height: 1; } p { font-size: 1.6rem; margin-top: .7rem; font-weight: 550; }
-.w { background-image: url(start/wereldbord.jpg); background-size: 175%; background-position: 0 0; color: #14304a; } .w div { background: #fbfdfc; } .w h2 { font-weight: 850; font-stretch: 78%; }
-.z { background-image: url(start/zombies.jpg); background-size: 134%; background-position: 0 8%; color: #1a2024; } .z div { background: #f7b733; } .z h2 { font: 4rem/1 Bowlby, sans-serif; }
-.e { background-image: url(start/eendenjacht.png); background-position: 0 0; background-size: 124%; image-rendering: pixelated; color: #22203a; } .e div { background: #fff6e3; } .e h2 { font: 5.4rem/.9 Jersey, monospace; }
-.s { background-image: url(start/de-piek.jpg); background-size: 134%; background-position: 0 0; color: #fff; } .s div { background: #b7203f; } .s h2 { font: 4rem/1 Titan, sans-serif; }
-.h { grid-column: 1 / -1; flex-direction: row; justify-content: center; align-items: baseline; gap: 1.6rem; padding: 1.3rem 2rem; background: #13233b; color: #fff; } .h h2 { font-size: 2.6rem; font-weight: 850; font-stretch: 85%; } .h p { margin: 0; }
+.w { background-image: url(start/wereldbord.jpg); background-size: 240%; background-position: 4% 0; color: #14304a; } .w div { background: #fbfdfc; } .w h2 { font-weight: 850; font-stretch: 78%; }
+.z { background-image: url(start/zombies.jpg); background-size: 170%; background-position: 20% 4%; color: #1a2024; } .z div { background: #f7b733; } .z h2 { font: 4rem/1 Bowlby, sans-serif; }
+.e { background-image: url(start/eendenjacht.png); background-position: 0 0; background-size: 185%; image-rendering: pixelated; color: #22203a; } .e div { background: #fff6e3; } .e h2 { font: 5.4rem/.9 Jersey, monospace; }
+.s { background-image: url(start/de-piek.jpg); background-size: 170%; background-position: 4% 0; color: #fff; } .s div { background: #b7203f; } .s h2 { font: 4rem/1 Titan, sans-serif; }
+.k { background-image: url(start/kaasalarm.jpg); background-size: 172%; background-position: 14% 0; color: #fff8e6; } .k div { background: #17463b; } .k h2 { font: 700 5.4rem/.85 Oleo, serif; color: #ffc93c; }
+.h { justify-content: center; align-items: center; text-align: center; background: #13233b; color: #fff; } .h h2 { font-size: 5rem; font-weight: 850; font-stretch: 80%; color: #ffd23f; }
 a:focus-visible, a:hover { outline: .7rem solid #c9342c; outline-offset: -.7rem; }
-@media (max-width: 700px) { body { grid-template: repeat(4, 1fr) auto / 1fr; } a { padding: 1rem; } }
+@media (max-width: 700px) { body { grid-template: repeat(6, 1fr) / 1fr; } a { padding: 1rem; } }
 </style></head><body>
 <a class="w" href="wereldbord/index.html"><div><h2>Wereldbord</h2><p>Verover de wereld. 2 tot 4 spelers, tegen elkaar.</p></div></a>
 <a class="z" href="zombies/index.html"><div><h2>Zombies</h2><p>Verdedig het huis. 1 tot 6 spelers, samen.</p></div></a>
 <a class="e" href="eendenjacht/index.html"><div><h2>Eendenjacht</h2><p>Schiet ze uit de lucht. 1 tot 6 spelers.</p></div></a>
 <a class="s" href="de-piek/index.html"><div><h2>De Piek</h2><p>Gooi de kerstboom leeg. 1 tot 6 spelers.</p></div></a>
+<a class="k" href="kaasalarm/index.html"><div><h2>Kaasalarm</h2><p>Versla de rat op zolder. 1 tot 6 spelers, samen.</p></div></a>
 <a class="h" href="highscores.html"><h2>Highscores</h2><p>Ranglijsten en bewaarde spelers</p></a>
 </body></html>

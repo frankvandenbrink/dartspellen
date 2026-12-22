@@ -114,7 +114,7 @@ button, input, select { font: inherit; color: inherit; }
 .setup h1 { font-size: 4.4rem; line-height: .95; font-weight: 850; font-stretch: 78%; letter-spacing: -.02em; }
 .setup h2 { font-size: 2.5rem; line-height: 1; font-weight: 850; font-stretch: 82%; }
 .setup > p { font-size: 1.15rem; }
-.player { display: grid; grid-template-columns: 3rem 1fr auto; gap: .5rem .8rem; align-items: center; }
+.player { display: grid; grid-template-columns: 3rem 1fr auto auto; gap: .5rem .5rem; align-items: center; }
 .player .chip { width: 3rem; height: 3rem; border-radius: .4rem; background: var(--fill); color: var(--on); display: grid; place-items: center; }
 .player .chip svg { width: 1.7rem; fill: currentColor; }
 .player input { font-size: 1.35rem; font-weight: 650; width: 100%; }

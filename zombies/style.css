@@ -33,7 +33,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn.quiet { background: none; color: var(--ink); box-shadow: inset 0 0 0 .16rem var(--ink); font-size: 1.1rem; padding: .7rem .8rem; }
 .btn.quiet:hover { background: var(--pale); } .btn:disabled { background: var(--soft); color: #5b4310; cursor: default; } .btn.quiet:disabled { background: none; opacity: .4; }
 .row { display: flex; gap: .6rem; } .row > * { flex: 1; min-width: 0; }
-.names { display: grid; gap: .5rem; }
+.names { display: grid; gap: .5rem; } .names div { display: grid; grid-template-columns: 1fr auto; gap: .3rem; }
 .names input, .practice select, .practice input { border: 0; border-radius: .3rem; background: var(--pale); padding: .6rem .8rem; }
 .names input { font-size: 1.35rem; font-weight: 700; width: 100%; }
 .levels { border: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
