@@ -1,15 +1,18 @@
 # Dartspellen
 
-Vier eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
+Vijf eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
 
 | Spel | Spelers | Waar het om gaat |
 |---|---|---|
 | [Wereldbord](wereldbord/LEESMIJ.md) | 2 tot 4, tegen elkaar | Verover twintig landen, elk met een eigen nummer op het bord |
 | [Zombies op het bord](zombies/LEESMIJ.md) | 1 tot 6, als team | Elke beurt drie zombies erbij: houd ze samen weg bij het huis |
+| [Kaasalarm](kaasalarm/LEESMIJ.md) | 1 tot 6, als team | Klim door een grachtenpand omhoog, langs de rollende kazen, en versla de rat |
 | [Eendenjacht](eendenjacht/LEESMIJ.md) | 1 tot 6, om de punten | Raak het nummer van de eend voordat hij wegvliegt |
 | [De Piek](de-piek/LEESMIJ.md) | 1 tot 6, tegen elkaar | Gooi de ballen uit de kerstboom en pak de piek voor 200 punten |
 
 ![De Piek](start/de-piek.jpg)
+
+![Kaasalarm](start/kaasalarm.jpg)
 
 ![Zombies op het bord](start/zombies.jpg)
 
@@ -35,7 +38,7 @@ Heeft het bord een pijl verkeerd gemeten, klik dan op die pijl en wijs op het da
 Namen worden bewaard zodra je een spel start, en gelden voor alle spellen. Op het startscherm klik je een bewaarde naam aan of uit. De ranglijsten staan op `highscores.html`, en op het openings- en eindscherm van elk spel.
 
 - Alleen potjes met minstens één pijl van het echte bord tellen mee.
-- Wereldbord telt gewonnen potjes, Zombies de teamscore per niveau, Eendenjacht en De Piek de beste score per speler. De Piek telt vanaf twee spelers.
+- Wereldbord telt gewonnen potjes, Zombies en Kaasalarm de teamscore per niveau, Eendenjacht en De Piek de beste score per speler. De Piek telt vanaf twee spelers.
 - Alles staat in de browser van de computer waarop je speelt (localStorage). Wis je daar de sitegegevens, dan zijn namen en scores weg.
 
 ## Testen

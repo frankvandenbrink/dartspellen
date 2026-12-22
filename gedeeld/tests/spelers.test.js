@@ -27,3 +27,6 @@ test('arcadescherm: altijd tien plekken, beste bovenaan, namen veilig getoond', 
   const S = fresh(), n = h => h.match(/<li/g).length; assert.equal(n(S.arcadeHtml('de-piek')), 10); assert.match(S.arcadeHtml('de-piek'), /eerste plek is nog vrij/);
   play(S, 'de-piek', { players: [{ name: '<An>', points: 90, level: 'normaal' }, { name: 'Bo', points: 50, level: 'normaal' }] }); const h = S.arcadeHtml('de-piek'); assert.equal(n(h), 10); assert.equal(h.match(/Nog vrij/g).length, 8); assert.match(h, /Wie verslaat &#60;An&#62;\?/); assert.ok(!h.includes('<An>'));
 });
+test('kaasalarm: teamscore per niveau, met het pand erbij', () => {
+  const S = fresh(); play(S, 'kaasalarm', { level: 'normaal', points: 420, wave: 2, won: false, players: [{ name: 'An' }, { name: 'Bo' }] }); const t = S.top('kaasalarm', 'normaal'); assert.equal(t[0].name, 'An, Bo'); assert.equal(t[0].note, 'pand 2'); assert.equal(S.top('kaasalarm', 'makkelijk').length, 0);
+});

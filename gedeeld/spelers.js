@@ -43,9 +43,10 @@
   // Loopt het potje toch nog (pijl verbeterd of teruggedraaid), dan telt de uitslag niet meer
   function playing(game) { const n = current(game); if (!n) return; if (n.saved) set('potjes', games().filter(p => p.id !== n.id)); track(game, { ...n, saved: false }); }
 
+  const TEAM = { zombies: 'golf', kaasalarm: 'pand' }; // samenspelen: een score per team, per niveau
   function top(game, level) {
     const list = games().filter(p => p.game === game && (!level || p.level === level)), rows = new Map();
-    if (game === 'zombies') return list.map(p => ({ id: p.id, name: p.players.map(q => q.name).join(', '), value: p.points, note: p.won ? 'gewonnen' : 'golf ' + p.wave, date: p.date })).sort((a, b) => b.value - a.value);
+    if (TEAM[game]) return list.map(p => ({ id: p.id, name: p.players.map(q => q.name).join(', '), value: p.points, note: p.won ? 'gewonnen' : TEAM[game] + ' ' + p.wave, date: p.date })).sort((a, b) => b.value - a.value);
     for (const p of list) for (const q of p.players) {
       const key = low(q.name), had = rows.get(key);
       if (game === 'wereldbord') { const r = had || { name: q.name, value: 0, played: 0 }; r.played++; if (q.won) { r.value++; r.id = p.id; } r.note = `van ${r.played} ${r.played === 1 ? 'potje' : 'potjes'}`; rows.set(key, r); continue; }
@@ -55,7 +56,7 @@
     }
     return [...rows.values()].filter(r => r.value > 0).sort((a, b) => b.value - a.value || (a.played || 0) - (b.played || 0));
   }
-  const TITLE = { wereldbord: 'Gewonnen potjes', zombies: 'Beste teams', eendenjacht: 'Beste scores', 'de-piek': 'Beste scores' };
+  const TITLE = { wereldbord: 'Gewonnen potjes', zombies: 'Beste teams', kaasalarm: 'Beste teams', eendenjacht: 'Beste scores', 'de-piek': 'Beste scores' };
   const rowsHtml = (rows, id) => rows.map((r, i) => `<li class="${id && r.id === id ? 'fresh' : ''}"><b>${i + 1}</b><span>${esc(r.name)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</span><strong>${r.value}</strong></li>`).join('');
 
   // Voor het eindscherm: slaat de uitslag op en laat de ranglijst zien
@@ -85,5 +86,5 @@
     return `<div class="saved" role="group" aria-label="Bewaarde spelers">${list.map(n => { const on = names.some(x => low(x) === low(n)); return `<button type="button" data-speler="${esc(n)}" aria-pressed="${on}"${!on && full ? ' disabled' : ''}>${esc(n)}</button>`; }).join('')}</div>`;
   }
   doc?.addEventListener('click', e => { const b = e.target.closest('[data-speler]'); if (b && setup) setup.set(toggle(setup.get(), b.dataset.speler, setup.min, setup.max)); });
-  return { init(o) { setup = o; }, chips, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, arcade, arcadeHtml, rowsHtml, TITLE };
+  return { init(o) { setup = o; }, chips, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, arcade, arcadeHtml, rowsHtml, TITLE, TEAM };
 });
