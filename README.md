@@ -1,12 +1,15 @@
 # Dartspellen
 
-Drie eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
+Vier eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
 
 | Spel | Spelers | Waar het om gaat |
 |---|---|---|
 | [Wereldbord](wereldbord/LEESMIJ.md) | 2 tot 4, tegen elkaar | Verover twintig landen, elk met een eigen nummer op het bord |
 | [Zombies op het bord](zombies/LEESMIJ.md) | 1 tot 6, als team | Elke beurt drie zombies erbij: houd ze samen weg bij het huis |
 | [Eendenjacht](eendenjacht/LEESMIJ.md) | 1 tot 6, om de punten | Raak het nummer van de eend voordat hij wegvliegt |
+| [Superschurken](superschurken/LEESMIJ.md) | 1 tot 6, als team | Vier schurken stelen Europa leeg: haal ze neer en pak gebouwen terug |
+
+![Superschurken op de kaart van Europa](start/superschurken.jpg)
 
 ![Zombies op het bord](start/zombies.jpg)
 
