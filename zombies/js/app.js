@@ -38,7 +38,7 @@
       ${linkLine()}<div class="practice"><label>Nepworp <select id="spread">${SPREADS.map(([t, v]) => `<option value="${v}"${v === spread ? ' selected' : ''}>${t}</option>`).join('')}</select></label><form id="type"><input placeholder="bv. T20" aria-label="Worp intypen, bijvoorbeeld T20" autocomplete="off"></form></div>`;
   }
   Spelers.init({ min: 1, max: 6, get: () => names, set(list) { names = list; Spelers.save(names); render(); } });
-  const render = () => { if (s && !s.result) Spelers.playing('zombies'); $('#side').innerHTML = !s ? sideSetup() : s.result ? sideEnd() : sidePlay(); };
+  const render = () => { if (s && !s.result) Spelers.playing('zombies'); Spelers.arcade('.stage', !s, 'zombies', level); $('#side').innerHTML = !s ? sideSetup() : s.result ? sideEnd() : sidePlay(); };
 
   function handle(events) {
     if (!events?.length) return;

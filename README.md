@@ -32,7 +32,7 @@ Heeft het bord een pijl verkeerd gemeten, klik dan op die pijl en wijs op het da
 
 ## Spelers en highscores
 
-Namen worden bewaard zodra je een spel start, en gelden voor alle spellen. Op het startscherm klik je een bewaarde naam aan of uit. De ranglijsten staan op `highscores.html` en op het eindscherm van elk spel.
+Namen worden bewaard zodra je een spel start, en gelden voor alle spellen. Op het startscherm klik je een bewaarde naam aan of uit. De ranglijsten staan op `highscores.html`, en op het openings- en eindscherm van elk spel.
 
 - Alleen potjes met minstens één pijl van het echte bord tellen mee.
 - Wereldbord telt gewonnen potjes, Zombies de teamscore per niveau, Eendenjacht en De Piek de beste score per speler. De Piek telt vanaf twee spelers.
