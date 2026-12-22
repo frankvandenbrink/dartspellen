@@ -67,6 +67,8 @@
   function onBoard(e) {
     if (!s || s.result) return;
     if (e.kind === 'pijl') receiveDart(e.dart);
+    // Autodarts verbetert een pijl: terug naar de stand van vóór die pijl en de verbeterde pijlen opnieuw gooien
+    if (e.kind === 'correctie' && s.darts.length > e.index) { while (s.darts.length > e.index && past.length) s = JSON.parse(past.pop()); Scene.clear(); $('#shout').innerHTML = ''; render(); e.darts.forEach(receiveDart); }
     // Ook met minder dan drie herkende pijlen (afketser) is de beurt voorbij zodra ze eruit gaan
     if ((e.kind === 'ophalen' || e.kind === 'takeout') && s.darts.length && s.phase === 'gooien') { s.phase = 'ophalen'; render(); }
     if (e.kind === 'takeout') takeout();
