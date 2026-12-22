@@ -1,0 +1,7 @@
+.saved { display: flex; flex-wrap: wrap; gap: .5rem; }
+.saved button { font: inherit; font-size: 1.15em; font-weight: 650; color: inherit; background: none; border: 0; box-shadow: inset 0 0 0 .13rem currentColor; border-radius: 3rem; padding: .35rem 1.1rem; cursor: pointer; }
+.saved button:hover { background: color-mix(in srgb, currentColor 14%, transparent); } .saved button[aria-pressed=true] { background: color-mix(in srgb, currentColor 24%, transparent); box-shadow: inset 0 0 0 .25rem currentColor; }
+.saved button:disabled { opacity: .4; cursor: default; } .saved button:focus-visible { outline: .25rem solid currentColor; outline-offset: .2rem; }
+.ranglijst h3 { font-size: 1.35em; line-height: 1.15; margin: 0 0 .3rem; } .ranglijst p { margin: 0 0 .4rem; } .ranglijst .record { font-size: 1.5em; font-weight: 800; }
+.ranglijst ol { list-style: none; margin: 0; padding: 0; } .ranglijst li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .6rem; align-items: baseline; padding: .4rem .6rem; font-size: 1.15em; border-radius: .4rem; }
+.ranglijst li.fresh { background: color-mix(in srgb, currentColor 18%, transparent); } .ranglijst li span { min-width: 0; overflow-wrap: anywhere; } .ranglijst small { font-size: .8em; margin-left: .6rem; } .ranglijst strong { font-variant-numeric: tabular-nums; }
