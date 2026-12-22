@@ -48,3 +48,28 @@ test('na drie beurten een nieuwe golf met een hersteld raam, nooit meer dan vijf
 test('leeg kerkhof zonder gegooide pijl: de volgende groep komt vanzelf', () => {
   const s = E.newGame(['A', 'B']); s.queue = []; s.zombies = []; E.tick(s, .1); assert.equal(s.turns, 1); assert.equal(s.turn, 0); assert.equal(s.queue.length, 3);
 });
+
+// Kerkhof met vaste zombies: [vak, afstand, levens]
+const yard = (...list) => { const s = E.newGame(['A', 'B']), type = Object.keys(E.TYPES)[0]; s.queue = []; s.zombies = list.map(([lane, dist, hp = 1], i) => ({ id: 90 + i, type, lane, dist, hp, max: hp })); return s; };
+const D = (lane, multiplier = 1) => ({ number: E.LANES[lane], multiplier }), MIS = { number: 0, multiplier: 0 };
+test('verbeterde pijl: de verkeerde zombie loopt door, de goede valt', () => {
+  const s = yard([0, .9], [10, .8]), [a, b] = s.zombies; E.throwDart(s, D(0)); const points = s.points; E.tick(s, 2); const there = b.dist;
+  E.correct(s, 0, [D(10)]); assert.deepEqual(s.zombies, [a]); assert.equal(s.kills, 1); assert.equal(s.points, points); assert.ok(Math.abs(a.dist - (there + .1)) < 1e-9);
+});
+test('verbeterde pijl: latere pijlen blijven tellen en de beurt blijft staan', () => {
+  const s = yard([0, .9], [5, .8, 3], [10, .7]); E.throwDart(s, D(0)); E.tick(s, 1); E.throwDart(s, D(5)); E.tick(s, 1); E.throwDart(s, MIS);
+  E.correct(s, 0, [D(10), ...s.darts.slice(1)]); assert.equal(s.phase, 'ophalen'); assert.equal(s.darts.length, 3); assert.deepEqual(s.zombies.map(z => [z.lane, z.hp]).sort((x, y) => x[0] - y[0]), [[0, 1], [5, 2]]);
+});
+test('verbeterde pijl: net op tijd wordt ook teruggedraaid', () => { const s = yard([0, .1], [10, .9]); E.throwDart(s, D(0)); assert.equal(s.saves, 1); E.correct(s, 0, [MIS]); assert.deepEqual([s.saves, s.kills, s.points, s.zombies.length], [0, 0, 0, 2]); assert.ok(s.zombies.every(z => z.dist > 0)); });
+test('verbeterde pijl: onterechte winst gaat terug naar het spel', () => { const s = yard([0, .5]); s.turns = E.TURNS - 1; E.throwDart(s, D(0)); assert.equal(s.result, 'gewonnen'); E.correct(s, 0, [D(3)]); assert.equal(s.result, null); assert.equal(s.zombies.length, 1); });
+test('verbeterde pijl: wie intussen binnenliep, was toch geraakt', () => {
+  const s = yard([0, .01], [10, .9]); E.throwDart(s, MIS); E.tick(s, 2); assert.equal(s.lives, 4);
+  E.correct(s, 0, [D(0)]); assert.deepEqual([s.lives, s.kills, s.saves, s.zombies.length], [5, 1, 1, 1]);
+  E.correct(s, 0, [MIS]); assert.equal(s.kills, 0); assert.equal(s.zombies.length, 2);
+});
+test('verbeterde pijl: was hij al binnen voor de worp, of nog steeds niet geraakt, dan blijft het leven kwijt', () => {
+  const s = yard([0, .01], [5, .01], [10, .9]); s.zombies[1].dist = .06; E.throwDart(s, MIS); E.tick(s, 1); E.throwDart(s, MIS); E.tick(s, 4); assert.equal(s.lives, 3);
+  E.correct(s, 1, [D(0)]); assert.deepEqual([s.lives, s.kills], [3, 0]); E.correct(s, 0, [D(3), MIS]); assert.deepEqual([s.lives, s.kills, s.zombies.length], [3, 0, 1]);
+  E.correct(s, 1, [D(5)]); assert.deepEqual([s.lives, s.kills], [4, 1]);
+});
+test('verbeterde pijl: een onterecht verloren potje gaat verder', () => { const s = yard([0, .01], [10, .9]); s.lives = 1; E.throwDart(s, MIS); E.tick(s, 1); assert.equal(s.result, 'verloren'); E.correct(s, 0, [D(3)]); assert.equal(s.result, 'verloren'); E.correct(s, 0, [D(0)]); assert.deepEqual([s.result, s.lives], [null, 1]); });

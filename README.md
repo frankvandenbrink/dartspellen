@@ -26,6 +26,10 @@ De spellen luisteren mee op poort 3180 van de Board Manager (getest met versie 1
 
 Dit is een hobbyproject en geen product van Autodarts. De koppeling is niet officieel gedocumenteerd en kan bij een update stoppen met werken.
 
+## Een pijl verbeteren
+
+Heeft het bord een pijl verkeerd gemeten, klik dan op die pijl en wijs op het dartbord aan waar hij echt zit. Dat kan in elk spel, zolang de pijlen van die beurt nog in beeld staan. Het spel wacht zolang het venster open is. Verbetert Autodarts zelf een pijl, dan nemen de spellen dat ook over. De code hiervoor staat in `gedeeld/`.
+
 ## Testen
 
 ```sh

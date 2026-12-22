@@ -162,7 +162,7 @@
       <button class="btn" data-act="again">Nog een potje</button><div class="row"><button class="btn quiet" data-act="undo">Laatste pijl terug</button><button class="btn quiet" data-act="stop">Spelers wijzigen</button></div></div>`;
   }
 
-  const slotList = () => `<ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => { const d = game.darts[i]; return d ? `<li class="${['mis', 'buitenbereik', 'niets'].includes(d.kind) ? 'void' : 'hit'}">${Board.label(d.dart)}</li>` : '<li></li>'; }).join('')}</ol>`;
+  const slotList = () => `<ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => { const d = game.darts[i]; return d ? `<li class="${['mis', 'buitenbereik', 'niets'].includes(d.kind) ? 'void' : 'hit'}">${history.length >= game.darts.length - i ? Verbeter.button(d.dart, i) : Board.label(d.dart)}</li>` : '<li></li>'; }).join('')}</ol>`;
   function sideWide() {
     const full = game.darts.length >= 3;
     return `<div class="turn c${game.turn}"><h2>${playerName(game.turn)}</h2><p>${full ? 'Haal je pijlen' : game.round === game.rounds ? 'Laatste ronde' : `Ronde ${game.round} van ${game.rounds}`}</p></div>
@@ -246,11 +246,18 @@
     link?.close();
     link = BoardLink.connect(address, { onEvent: onBoard, onStatus(x) { status = x; if (x === 'verbonden' && !real) { real = true; store.set('echt', true); if (game) render(); } document.querySelectorAll('.link-status').forEach(n => { n.dataset.link = x; n.textContent = BoardLink.TEXT[x]; }); } });
   }
+  // Terug naar de stand van vóór die pijl, en de verbeterde pijlen opnieuw gooien
+  function correct(index, darts) {
+    if (game.darts.length <= index || history.length < game.darts.length - index) return;
+    while (game.darts.length > index) game = history.pop(); render(); darts.forEach(receiveDart);
+  }
+  Verbeter.init({ dart: i => game?.darts[i]?.dart, fix: (i, d) => correct(i, [d, ...game.darts.slice(i + 1).map(x => x.dart)]) });
   function onBoard(e) {
+    if (Verbeter.later(e, onBoard)) return;
     if (!game || game.result) return;
     if (e.kind === 'pijl') receiveDart(e.dart);
     if (e.kind === 'takeout' && game.darts.length) act.next();
-    if (e.kind === 'correctie' && game.darts.length > e.index) { while (game.darts.length > e.index && history.length) game = history.pop(); render(); e.darts.forEach(receiveDart); }
+    if (e.kind === 'correctie') correct(e.index, Verbeter.keep(game.darts.map(x => x.dart), e));
   }
 
   const act = {
@@ -298,5 +305,5 @@
   game = store.get('game', null);
   render();
   connectBoard();
-  window.wereldbord = { receiveDart, get state() { return game; } };
+  window.wereldbord = { receiveDart, onBoard, get state() { return game; } };
 })();
