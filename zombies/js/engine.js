@@ -28,7 +28,7 @@
   const LIVES = 5, NEAR = .55, CLOSE = .22, FASTER = .05; // CLOSE: zo dicht bij het huis is het 'net op tijd'
 
   function newGame(players, difficulty = 'normaal', rng = Math.random) {
-    const s = { players: players.map(name => ({ name })), points: 0, kills: 0, saves: 0, log: [], difficulty, rng, turn: 0, darts: [], phase: 'gooien', wave: 1, turns: 0, lives: LIVES, zombies: [], queue: [], nextId: 1, clock: 0, result: null };
+    const s = { players: players.map(name => ({ name })), points: 0, kills: 0, saves: 0, log: [], entered: [], difficulty, rng, turn: 0, darts: [], phase: 'gooien', wave: 1, turns: 0, lives: LIVES, zombies: [], queue: [], nextId: 1, clock: 0, result: null };
     group(s, 1.5); return s;
   }
   // De groep van deze beurt klimt kort na elkaar uit het graf
@@ -43,6 +43,7 @@
   }
   const speed = (s, z) => 1 / (DIFFICULTY[s.difficulty].cross * TYPES[z.type].pace * (1 - FASTER * (s.wave - 1)));
 
+  function enter(s, z, clock) { const cost = Math.min(1, s.lives); s.lives -= cost; s.entered.push({ z, clock, cost }); }
   function tick(s, dt) {
     const ev = [];
     if (s.result) return ev; // ze lopen altijd door, ook als iemand zijn pijlen haalt
@@ -50,7 +51,7 @@
     while (s.queue.length && s.queue[0].at <= s.clock) ev.push({ kind: 'verschijnt', zombie: spawn(s, s.queue.shift().type) });
     for (const z of s.zombies) z.dist -= speed(s, z) * dt;
     for (const z of s.zombies.filter(z => z.dist <= 0)) {
-      s.lives = Math.max(0, s.lives - 1); ev.push({ kind: 'binnen', zombie: z });
+      enter(s, z, s.clock); ev.push({ kind: 'binnen', zombie: z });
     }
     s.zombies = s.zombies.filter(z => z.dist > 0);
     if (!s.lives) { s.result = 'verloren'; ev.push({ kind: 'verloren' }); }
@@ -101,9 +102,9 @@
     return ev;
   }
   // Vervangt de pijlen vanaf index. De zombies stonden toen verder weg, dus elke pijl telt op de plek van dat moment.
-  // Wie onterecht was neergehaald, loopt verder waar hij nu had moeten zijn.
+  // Wie onterecht was neergehaald, loopt verder waar hij nu had moeten zijn. Wie intussen binnen is, kan alsnog geraakt zijn.
   function correct(s, index, darts) {
-    if (!s.darts[index] || s.result === 'verloren') return [];
+    if (!s.darts[index]) return [];
     const ended = s.phase === 'ophalen', old = s.log.splice(index), revived = new Set(), move = (z, sec) => { z.dist -= speed(s, z) * sec; };
     s.result = null;
     for (const rec of old.slice().reverse()) for (const h of rec.hits.slice().reverse()) {
@@ -111,20 +112,24 @@
       s.points -= h.points; s.kills--; if (h.close) s.saves--;
       move(h.z, s.clock - rec.clock); s.zombies.push(h.z); revived.add(h.z);
     }
+    const inside = s.entered.filter(x => x.clock >= old[0].clock); s.entered = s.entered.filter(x => !inside.includes(x));
+    for (const x of inside) { s.lives += x.cost; move(x.z, s.clock - x.clock); s.zombies.push(x.z); }
     s.darts.length = index; const ev = [];
     darts.slice(0, 3 - index).forEach((dart, i) => {
       const clock = old[i]?.clock ?? s.clock, ago = s.clock - clock;
-      s.zombies.forEach(z => move(z, -ago)); const later = s.zombies.filter(z => z.dist > 1.0001); s.zombies = s.zombies.filter(z => !later.includes(z));
+      s.zombies.forEach(z => move(z, -ago)); const later = s.zombies.filter(z => z.dist > 1.0001 || z.dist <= 0); // nog niet op het kerkhof, of al binnen
+      s.zombies = s.zombies.filter(z => !later.includes(z));
       const now = play(s, dart); s.log.at(-1).clock = clock; if (!i) ev.push(...now);
       s.zombies.push(...later); s.zombies.forEach(z => move(z, ago));
     });
+    for (const x of inside) if (s.zombies.includes(x.z)) { s.zombies = s.zombies.filter(z => z !== x.z); enter(s, x.z, x.clock); } // ook nu niet geraakt
     for (const z of s.zombies) if (revived.has(z)) z.dist = Math.max(z.dist, .08); // nog net een kans
-    s.phase = ended || s.darts.length === 3 ? 'ophalen' : 'gooien'; checkWon(s, ev); return ev;
+    s.phase = ended || s.darts.length === 3 ? 'ophalen' : 'gooien'; if (s.lives) checkWon(s, ev); else s.result = 'verloren'; return ev;
   }
   function nextPlayer(s) {
     const ev = [];
     if (s.result) return ev;
-    s.turn = (s.turn + 1) % s.players.length; s.darts = []; s.log = []; s.phase = 'gooien';
+    s.turn = (s.turn + 1) % s.players.length; s.darts = []; s.log = []; s.entered = []; s.phase = 'gooien';
     return advance(s, ev, .3);
   }
   function advance(s, ev, wait) {
