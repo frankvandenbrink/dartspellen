@@ -1,0 +1,153 @@
+[
+ {
+  "connected": true,
+  "running": true,
+  "status": "Throw",
+  "event": "Throw detected",
+  "numThrows": 1,
+  "throws": [
+   {
+    "segment": {
+     "name": "S20",
+     "number": 20,
+     "bed": "SingleOuter",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.07917702429508569,
+     "y": 0.6894949201344354
+    }
+   }
+  ]
+ },
+ {
+  "connected": true,
+  "running": true,
+  "status": "Throw",
+  "event": "Throw detected",
+  "numThrows": 2,
+  "throws": [
+   {
+    "segment": {
+     "name": "S20",
+     "number": 20,
+     "bed": "SingleOuter",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.07917702429508569,
+     "y": 0.6894949201344354
+    }
+   },
+   {
+    "segment": {
+     "name": "T19",
+     "number": 19,
+     "bed": "Triple",
+     "multiplier": 3
+    },
+    "coords": {
+     "x": -0.14685146551302644,
+     "y": -0.590820056049583
+    }
+   }
+  ]
+ },
+ {
+  "connected": true,
+  "running": true,
+  "status": "Takeout",
+  "event": "Throw detected",
+  "numThrows": 3,
+  "throws": [
+   {
+    "segment": {
+     "name": "S20",
+     "number": 20,
+     "bed": "SingleOuter",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.07917702429508569,
+     "y": 0.6894949201344354
+    }
+   },
+   {
+    "segment": {
+     "name": "T19",
+     "number": 19,
+     "bed": "Triple",
+     "multiplier": 3
+    },
+    "coords": {
+     "x": -0.14685146551302644,
+     "y": -0.590820056049583
+    }
+   },
+   {
+    "segment": {
+     "name": "S19",
+     "number": 19,
+     "bed": "SingleInner",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.08847279263832498,
+     "y": -0.47517564881573093
+    }
+   }
+  ]
+ },
+ {
+  "connected": true,
+  "running": true,
+  "status": "Takeout in progress",
+  "event": "Takeout started",
+  "numThrows": 3,
+  "throws": [
+   {
+    "segment": {
+     "name": "S20",
+     "number": 20,
+     "bed": "SingleOuter",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.07917702429508569,
+     "y": 0.6894949201344354
+    }
+   },
+   {
+    "segment": {
+     "name": "T19",
+     "number": 19,
+     "bed": "Triple",
+     "multiplier": 3
+    },
+    "coords": {
+     "x": -0.14685146551302644,
+     "y": -0.590820056049583
+    }
+   },
+   {
+    "segment": {
+     "name": "S19",
+     "number": 19,
+     "bed": "SingleInner",
+     "multiplier": 1
+    },
+    "coords": {
+     "x": -0.08847279263832498,
+     "y": -0.47517564881573093
+    }
+   }
+  ]
+ },
+ {
+  "connected": true,
+  "running": true,
+  "status": "Throw",
+  "event": "Takeout finished",
+  "numThrows": 0
+ }
+]
