@@ -1,7 +1,10 @@
 // Spelersnamen en uitslagen, gedeeld door alle spellen. Alles staat in de browser van deze computer (localStorage).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.Spelers = factory(root.localStorage, root.document);
+  else {
+    let storage = null; try { storage = root.localStorage; } catch { /* opslag geblokkeerd: spelen kan, bewaren niet */ }
+    root.Spelers = factory(storage, root.document);
+  }
 })(typeof self !== 'undefined' ? self : this, function (storage, doc) {
   'use strict';
   const get = (k, d) => { try { return JSON.parse(storage.getItem('darts.' + k)) ?? d; } catch { return d; } };
@@ -27,15 +30,18 @@
 
   /* Uitslagen: één lijst met potjes, de ranglijsten worden daaruit berekend */
   const games = () => get('potjes', []);
-  const begin = game => set('nu.' + game, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), board: false, saved: false });
-  function board(game) { const n = get('nu.' + game, null); if (n && !n.board) set('nu.' + game, { ...n, board: true }); }
+  // Welk potje hier bezig is, houdt elk venster zelf bij. De kopie in de opslag is om na herladen verder te kunnen.
+  const now = {}, current = game => now[game] ??= get('nu.' + game, null);
+  function track(game, n) { now[game] = n; set('nu.' + game, n); }
+  const begin = game => track(game, { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), board: false, saved: false });
+  function board(game) { const n = current(game); if (n && !n.board) track(game, { ...n, board: true }); }
   function finish(game, entry) {
-    const n = get('nu.' + game, null); if (!n?.board) return null;
-    const list = games(), old = list.find(p => p.id === n.id), now = { id: n.id, game, date: old?.date || new Date().toISOString(), ...entry, players: entry.players.map(p => ({ ...p, name: spelling(p.name) })) };
-    const ok = set('potjes', [...list.filter(p => p.id !== n.id), now]); set('nu.' + game, { ...n, saved: ok }); return ok ? n.id : null;
+    const n = current(game); if (!n?.board) return null;
+    const list = games(), old = list.find(p => p.id === n.id), played = { id: n.id, game, date: old?.date || new Date().toISOString(), ...entry, players: entry.players.map(p => ({ ...p, name: spelling(p.name) })) };
+    const ok = set('potjes', [...list.filter(p => p.id !== n.id), played]); track(game, { ...n, saved: ok }); return ok ? n.id : null;
   }
   // Loopt het potje toch nog (pijl verbeterd of teruggedraaid), dan telt de uitslag niet meer
-  function playing(game) { const n = get('nu.' + game, null); if (!n?.saved) return; set('potjes', games().filter(p => p.id !== n.id)); set('nu.' + game, { ...n, saved: false }); }
+  function playing(game) { const n = current(game); if (!n) return; if (n.saved) set('potjes', games().filter(p => p.id !== n.id)); track(game, { ...n, saved: false }); }
 
   function top(game, level) {
     const list = games().filter(p => p.game === game && (!level || p.level === level)), rows = new Map();
@@ -55,7 +61,7 @@
   // Voor het eindscherm: slaat de uitslag op en laat de ranglijst zien
   function result(game, entry) {
     const id = finish(game, entry), rows = top(game, entry.level), at = rows.findIndex(r => r.id === id);
-    const line = !id ? 'Alleen potjes met echte pijlen tellen mee voor de highscores.' : game === 'de-piek' && entry.players.length < 2 ? 'Speel met z’n tweeën of meer voor een plek op de lijst.' : at === 0 && game !== 'wereldbord' ? 'Nieuw record!' : '';
+    const line = !id && current(game)?.board ? 'Deze browser kan de uitslag niet bewaren.' : !id ? 'Alleen potjes met echte pijlen tellen mee voor de highscores.' : game === 'de-piek' && entry.players.length < 2 ? 'Speel met z’n tweeën of meer voor een plek op de lijst.' : at === 0 && game !== 'wereldbord' ? 'Nieuw record!' : '';
     return `<section class="ranglijst"><h3>${TITLE[game]}</h3>${line ? `<p${at === 0 && id ? ' class="record"' : ''}>${line}</p>` : ''}<ol>${rowsHtml(rows.slice(0, 5), id)}</ol></section>`;
   }
 
