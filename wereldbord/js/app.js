@@ -114,7 +114,7 @@
 
   /* Verslag van de laatste worp */
   function story() {
-    if (!game) return `<h1>Wereldbord</h1><p>Twintig landen, twintig vakken op het dartbord. Gooi op een nummer om dat land te versterken of te veroveren.</p>`;
+    if (!game) return ''; // hier staan dan de highscores
     const say = (big, small) => `<div class="big">${big}</div>${small ? `<p>${small}</p>` : ''}`;
     if (game.result) {
       const w = game.result.winners;
@@ -149,7 +149,7 @@
 
   function sideSetup() {
     const L = LENGTH[setup.length];
-    return `<form class="setup" id="setup"><h2>Wie spelen er mee?</h2>
+    return `<form class="setup" id="setup"><h1>Wereldbord</h1><p>Gooi op een nummer om dat land te versterken of te veroveren.</p>
       ${setup.map((p, i) => `<div class="player c${i}"><span class="chip"><svg viewBox="-10 -14 20 26" aria-hidden="true"><path d="${PAWN}"/></svg></span>
         <input data-name="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Naam van speler ${i + 1}">
         <select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
@@ -189,6 +189,7 @@
 
   function render() {
     if (game && !game.result) Spelers.playing('wereldbord');
+    Spelers.arcade('.world', !game, 'wereldbord');
     const now = !!game && !game.result && real && !practice;
     if (now !== wide) { wide = now; document.body.classList.toggle('wide', wide); buildMap(); }
     paintMap();

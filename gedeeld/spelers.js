@@ -65,6 +65,19 @@
     return `<section class="ranglijst"><h3>${TITLE[game]}</h3>${line ? `<p${at === 0 && id ? ' class="record"' : ''}>${line}</p>` : ''}<ol>${rowsHtml(rows.slice(0, 5), id)}</ol></section>`;
   }
 
+  // Arcadescherm naast de spelerskeuze: tien plekken, ook de lege. show = false haalt het weg.
+  function arcadeHtml(game, level) {
+    const rows = top(game, level).slice(0, 10), best = rows[0];
+    const row = (r, i) => `<li class="${r ? '' : 'free'}" style="--i:${i}"><b>${i + 1}</b><span>${r ? esc(r.name) : 'Nog vrij'}${r?.note ? `<small>${esc(r.note)}</small>` : ''}</span><strong>${r ? r.value : 0}</strong></li>`;
+    return `<h2>Highscores</h2><p class="kind">${TITLE[game]}${level ? `, niveau ${esc(level)}` : ''}</p><ol>${Array.from({ length: 10 }, (_, i) => row(rows[i], i)).join('')}</ol><p class="dare">${best ? `Wie verslaat ${esc(best.name)}?` : 'De eerste plek is nog vrij'}</p>`;
+  }
+  let screen = null, shown = '';
+  function arcade(host, show, game, level) {
+    if (!screen) { screen = doc.createElement('section'); screen.setAttribute('aria-label', 'Highscores'); doc.querySelector(host).append(screen); }
+    const html = show ? arcadeHtml(game, level) : ''; screen.className = `arcade ${game}`; screen.hidden = !show;
+    if (html !== shown) screen.innerHTML = shown = html; // alleen bij een andere lijst opnieuw, anders begint de animatie steeds overnieuw
+  }
+
   /* Knoppen met bewaarde namen op het startscherm */
   let setup = null;
   function chips() {
@@ -72,5 +85,5 @@
     return `<div class="saved" role="group" aria-label="Bewaarde spelers">${list.map(n => { const on = names.some(x => low(x) === low(n)); return `<button type="button" data-speler="${esc(n)}" aria-pressed="${on}"${!on && full ? ' disabled' : ''}>${esc(n)}</button>`; }).join('')}</div>`;
   }
   doc?.addEventListener('click', e => { const b = e.target.closest('[data-speler]'); if (b && setup) setup.set(toggle(setup.get(), b.dataset.speler, setup.min, setup.max)); });
-  return { init(o) { setup = o; }, chips, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, rowsHtml, TITLE };
+  return { init(o) { setup = o; }, chips, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, arcade, arcadeHtml, rowsHtml, TITLE };
 });

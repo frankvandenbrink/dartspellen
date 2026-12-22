@@ -80,6 +80,7 @@
   }
   function render() {
     if (s && !s.result) Spelers.playing('eendenjacht');
+    Spelers.arcade('.field', !s, 'eendenjacht');
     const typing = document.activeElement?.closest?.('#type'), h = $('#bar').offsetHeight;
     $('#panel').innerHTML = !s ? panelSetup() : s.result ? panelEnd() : ''; $('#bar').innerHTML = s && !s.result ? bar() : '';
     if (typing) $('#type input')?.focus(); if ($('#bar').offsetHeight !== h) Scene.size();

@@ -35,7 +35,7 @@
       <div class="row"><button class="btn quiet" data-act="undo"${past.length ? '' : ' disabled'}>Pijl terug</button><button class="btn quiet" data-act="sound">${Sound.on ? 'Geluid uit' : 'Geluid aan'}</button><button class="btn quiet" data-act="stop">Stoppen</button></div>
       ${linkLine()}<div class="practice"><label>Nepworp <select id="spread">${SPREADS.map(([t, v]) => `<option value="${v}"${v === spread ? ' selected' : ''}>${t}</option>`).join('')}</select></label><form id="type"><input placeholder="bv. T20" aria-label="Worp intypen, bijvoorbeeld T20" autocomplete="off"></form></div>`;
   }
-  const render = () => { if (s && !s.result) Spelers.playing('de-piek'); $('#side').innerHTML = !s ? sideSetup() : s.result ? sideEnd() : sidePlay(); };
+  const render = () => { if (s && !s.result) Spelers.playing('de-piek'); Spelers.arcade('.stage', !s, 'de-piek'); $('#side').innerHTML = !s ? sideSetup() : s.result ? sideEnd() : sidePlay(); };
 
   function handle(events) {
     for (const e of events || []) {

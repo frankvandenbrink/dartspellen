@@ -5,3 +5,22 @@
 .ranglijst h3 { font-size: 1.35em; line-height: 1.15; margin: 0 0 .3rem; } .ranglijst p { margin: 0 0 .4rem; } .ranglijst .record { font-size: 1.5em; font-weight: 800; }
 .ranglijst ol { list-style: none; margin: 0; padding: 0; } .ranglijst li { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .6rem; align-items: baseline; padding: .4rem .6rem; font-size: 1.15em; border-radius: .4rem; }
 .ranglijst li.fresh { background: color-mix(in srgb, currentColor 18%, transparent); } .ranglijst li span { min-width: 0; overflow-wrap: anywhere; } .ranglijst small { font-size: .8em; margin-left: .6rem; } .ranglijst strong { font-variant-numeric: tabular-nums; }
+
+/* Arcadescherm op het openingsscherm */
+.arcade { --back: rgb(10 22 28 / .84); --head: #f7b733; --name: #fff; --points: #f7b733; --face: Archivo, sans-serif; position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; padding: 2.6rem 3rem 2rem; background: var(--back); color: var(--name); font-family: var(--face); line-height: 1; overflow: hidden; }
+.arcade[hidden] { display: none; }
+.arcade::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(rgb(0 0 0 / .2) 0 .12rem, transparent .12rem .36rem); }
+.arcade h2 { font: 400 6.2rem/.95 var(--face); color: var(--head); text-align: center; } .arcade .kind { font-size: 1.9rem; margin: .7rem 0 1.4rem; }
+.arcade ol { list-style: none; margin: 0; padding: 0; width: min(100%, 58rem); flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(10, minmax(0, 4.6rem)); align-content: center; }
+.arcade li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 1.4rem; align-items: center; padding: 0 1.4rem; font-size: 2.7rem; animation: arcade-in .35s calc(var(--i) * 90ms) both steps(5); }
+.arcade li b, .arcade li strong { font-weight: 400; font-variant-numeric: tabular-nums; } .arcade li b { text-align: right; } .arcade li strong { color: var(--points); }
+.arcade li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: .2em 0; } .arcade li small { font-size: .5em; margin-left: 1rem; opacity: .8; }
+.arcade li:first-child { font-size: 3.5rem; background: var(--head); color: var(--on, #1a2024); } .arcade li:first-child strong { color: inherit; } .arcade li.free { opacity: .42; } .arcade li.free:first-child { background: none; color: inherit; box-shadow: inset 0 0 0 .2rem var(--head); opacity: .75; }
+.arcade .dare { font-size: 2.4rem; margin-top: 1.4rem; color: var(--head); max-width: 100%; text-align: center; animation: arcade-blink 1.6s infinite steps(1); }
+.arcade.zombies { --face: Bowlby, sans-serif; } .arcade.zombies li { font-size: 2.2rem; } .arcade.zombies li:first-child { font-size: 2.8rem; } .arcade.zombies .dare { font-size: 2rem; }
+.arcade.de-piek { --face: Titan, sans-serif; --back: rgb(16 22 66 / .84); --head: #ffd23f; --points: #ff9dbb; --on: #101b45; }
+.arcade.eendenjacht { --face: Jersey, monospace; --back: rgb(34 32 58 / .86); --head: #ffc83d; --points: #ffc83d; --on: #22203a; right: 37rem; } .arcade.eendenjacht h2 { font-size: 9rem; line-height: .8; } .arcade.eendenjacht li { font-size: 3.7rem; } .arcade.eendenjacht li:first-child { font-size: 4.6rem; } .arcade.eendenjacht :is(.kind, .dare) { font-size: 2.8rem; }
+.arcade.wereldbord { --back: rgb(20 48 74 / .88); --head: #fff; --points: #f2b51d; --on: #14304a; } .arcade.wereldbord :is(h2, li, .dare) { font-weight: 850; font-stretch: 80%; } .arcade.wereldbord :is(b, strong) { font-weight: 850; }
+@keyframes arcade-in { from { transform: translateX(-110%); } } @keyframes arcade-blink { 70% { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .arcade li, .arcade .dare { animation: none; } }
+@media (max-width: 800px) { .arcade { display: none; } }

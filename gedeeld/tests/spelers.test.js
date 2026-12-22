@@ -23,3 +23,7 @@ test('twee vensters met hetzelfde spel zitten elkaar niet in de weg', () => {
   A.playing('wereldbord'); assert.deepEqual(B.top('wereldbord').map(r => r.name), ['Bo']);
   const again = make(store); again.finish('wereldbord', e('An')); assert.equal(again.top('wereldbord').length, 2); // herladen: zelfde potje
 });
+test('arcadescherm: altijd tien plekken, beste bovenaan, namen veilig getoond', () => {
+  const S = fresh(), n = h => h.match(/<li/g).length; assert.equal(n(S.arcadeHtml('de-piek')), 10); assert.match(S.arcadeHtml('de-piek'), /eerste plek is nog vrij/);
+  play(S, 'de-piek', { players: [{ name: '<An>', points: 90, level: 'normaal' }, { name: 'Bo', points: 50, level: 'normaal' }] }); const h = S.arcadeHtml('de-piek'); assert.equal(n(h), 10); assert.equal(h.match(/Nog vrij/g).length, 8); assert.match(h, /Wie verslaat &#60;An&#62;\?/); assert.ok(!h.includes('<An>'));
+});
