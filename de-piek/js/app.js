@@ -5,7 +5,7 @@
   const SPREADS = [['Precies raak', 0], ['Geoefende hand', 14], ['Gemiddelde hand', 28], ['Losse pols', 45]];
   let players = store.get('players', [{ name: 'Speler 1', level: 'normaal' }, { name: 'Speler 2', level: 'normaal' }]), spread = store.get('spread', 14);
   const levels = store.get('levels', Object.fromEntries(players.map(p => [p.name, p.level]))), withLevel = names => names.map(name => ({ name, level: levels[name] || 'normaal' }));
-  players = withLevel(Spelers.load(players.map(p => p.name), 1, 6));
+  players = withLevel(Spelers.load(players.map(p => p.name), 6));
   // Wie meedoet geldt voor alle spellen, het niveau alleen voor dit spel
   function keep(level = true) { if (level) { for (const p of players) levels[p.name] = p.level; store.set('levels', levels); } Spelers.save(players.map(p => p.name)); }
   Spelers.init({ min: 1, max: 6, get: () => players.map(p => p.name), set(names) { keep(); players = withLevel(names); keep(false); render(); } });
@@ -16,8 +16,8 @@
 
   function sideSetup() {
     return `<h1>De Piek</h1><p>Gooi de boom leeg, van onder naar boven. Onderin telt elke treffer, daarboven een dubbel, dan een triple. De roos haalt de piek eraf voor 200 punten.</p>
-      <form id="setup"><div class="names">${players.map((p, i) => `<div><input data-name="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Naam van speler ${i + 1}"><select data-level="${i}" aria-label="Niveau van speler ${i + 1}"><option value="normaal"${p.level === 'normaal' ? ' selected' : ''}>Normaal</option><option value="makkelijk"${p.level === 'makkelijk' ? ' selected' : ''}>Makkelijk</option></select></div>`).join('')}</div>
-      ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${players.length > 5 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${players.length < 2 ? ' disabled' : ''}>Speler eraf</button></div>
+      <form id="setup"><div class="names">${players.map((p, i) => `<div><input data-name="${i}" value="${esc(p.name)}" maxlength="14" placeholder="Naam" aria-label="Naam van speler ${i + 1}"><select data-level="${i}" aria-label="Niveau van speler ${i + 1}"><option value="normaal"${p.level === 'normaal' ? ' selected' : ''}>Normaal</option><option value="makkelijk"${p.level === 'makkelijk' ? ' selected' : ''}>Makkelijk</option></select>${Spelers.cross(i, p.name)}</div>`).join('')}</div>
+      ${Spelers.chips()}
       <p>Op Makkelijk telt elke ring, de verkeerde voor de helft. De piek valt al bij één keer 25.</p><div class="spacer"></div>${linkForm()}
       <button class="btn go">Start het spel</button></form>`;
   }
@@ -62,7 +62,7 @@
   }
   function takeout() { if (s && !s.result && s.phase === 'ophalen') { past.push(JSON.stringify(s)); Sound.play('beurt'); handle(Engine.nextPlayer(s)); render(); } }
   function undo() { if (!past.length) return; do s = JSON.parse(past.pop()); while (s.phase === 'ophalen' && past.length); Scene.clear(); $('#shout').innerHTML = ''; render(); }
-  function start() { Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); past = []; keep(); Spelers.remember(players.map(p => p.name)); Spelers.begin('de-piek'); s = Engine.newGame(players.map((p, i) => ({ name: p.name.trim() || 'Speler ' + (i + 1), level: p.level }))); Sound.play('boom'); shout('Boom 1', 'Begin met de singles onderin.', 3); render(); }
+  function start() { keep(); const names = Spelers.ready(players.map(p => p.name)); if (!names.length) return; players = withLevel(names); Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); past = []; keep(); Spelers.remember(players.map(p => p.name)); Spelers.begin('de-piek'); s = Engine.newGame(players.map((p, i) => ({ name: p.name, level: p.level }))); Sound.play('boom'); shout('Boom 1', 'Begin met de singles onderin.', 3); render(); }
 
   /* Verbinding met het echte bord */
   let status = 'zoeken', link = null, address = BoardLink.address();
@@ -89,7 +89,6 @@
   const act = {
     next: takeout, again: start, undo, sound() { Sound.toggle(); render(); },
     stop() { if (s.result || confirm('Dit potje stoppen?')) { s = null; $('#shout').innerHTML = ''; Scene.clear(); render(); } },
-    add() { players.push({ name: 'Speler ' + (players.length + 1), level: 'normaal' }); keep(); render(); }, remove() { players.pop(); keep(); render(); },
   };
   $('#tree').addEventListener('click', e => { const t = s && !s.result && Scene.target(e.clientX, e.clientY, s); if (!t) return; const p = Board.scatter(Board.pointFor(t), spread); receiveDart(Board.segmentAt(p.x, p.y)); });
   $('#side').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](); });

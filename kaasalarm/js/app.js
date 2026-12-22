@@ -5,15 +5,15 @@
   const SPREADS = [['Precies raak', 0], ['Geoefende hand', 14], ['Gemiddelde hand', 28], ['Losse pols', 45]];
   const LEVELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
   const ABOUT = { makkelijk: 'Een pijl in het vak ernaast telt ook. De rat geeft zich sneller over.', normaal: 'Alleen een pijl in het goede vak telt.', moeilijk: 'De kazen rollen veel sneller en het zijn er meer.' };
-  let names = Spelers.load(store.get('names', ['Speler 1', 'Speler 2']), 1, 6), level = store.get('level', 'normaal'), spread = store.get('spread', 14);
+  let names = Spelers.load(store.get('names', ['Speler 1', 'Speler 2']), 6), level = store.get('level', 'normaal'), spread = store.get('spread', 14);
   let s = null, paused = false, shoutTimer = 0, last = performance.now();
 
   function shout(big, small = '', secs = 2.6) { $('#shout').innerHTML = esc(big) + (small ? `<small>${esc(small)}</small>` : ''); shoutTimer = secs; }
 
   function sideSetup() {
     return `<h1 class="title">Kaasalarm</h1><p>Een deftige rat heeft de zolder van het grachtenpand bezet en rolt kazen de trap af. Breng samen de kaasdrager naar boven.</p>
-      <form id="setup" style="display:contents"><div class="names">${names.map((n, i) => `<input data-name="${i}" value="${esc(n)}" maxlength="14" aria-label="Naam van speler ${i + 1}">`).join('')}</div>
-      ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${names.length > 5 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${names.length < 2 ? ' disabled' : ''}>Speler eraf</button></div>
+      <form id="setup" style="display:contents"><div class="names">${names.map((n, i) => `<div><input data-name="${i}" value="${esc(n)}" maxlength="14" placeholder="Naam" aria-label="Naam van speler ${i + 1}">${Spelers.cross(i, n)}</div>`).join('')}</div>
+      ${Spelers.chips()}
       <fieldset class="levels"><legend>Moeilijkheid</legend>${Object.entries(LEVELS).map(([v, t]) => `<label><input type="radio" name="level" value="${v}"${v === level ? ' checked' : ''}>${t}</label>`).join('')}</fieldset>
       <p>${ABOUT[level]}</p><div class="spacer"></div>${linkForm()}
       <p><b>Groen bord:</b> klimmen, dubbel twee verdiepingen, triple drie. <b>Kaas:</b> raak zijn nummer voordat hij beneden is. <b>25:</b> de kat ruimt op vlak bij de kaasdrager, de roos in het hele huis.</p>
@@ -31,7 +31,7 @@
     return `<h2>${esc(s.players[s.turn].name)}</h2>
       <ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => s.darts[i] ? `<li class="used">${Verbeter.button(s.darts[i], i)}</li>` : '<li></li>').join('')}</ol>
       <button class="btn" data-act="next"${wait ? '' : ' disabled'}>${wait ? `Pijlen gepakt, ${next} gooit` : 'Gooi drie pijlen'}</button>
-      <p>${paused ? 'Pauze. Alles staat stil.' : wait ? 'Haal je pijlen. De kazen rollen langzaam door.' : s.floor === Engine.TOP ? 'Op zolder! Pak de rat: zijn nummer, 25 of de roos.' : 'Groen is klimmen. Rood is een kaas die er bijna is.'}</p>
+      <p>${paused ? 'Pauze. Alles staat stil.' : wait ? 'Haal je pijlen. De kazen rollen door!' : s.floor === Engine.TOP ? 'Op zolder! Pak de rat: zijn nummer, 25 of de roos.' : 'Groen is klimmen. Rood is een kaas die er bijna is.'}</p>
       <div class="facts"><div><span>Pand</span><b>${s.house}<i> van ${Engine.HOUSES}</i></b></div><div class="${s.lives < 3 ? 'low' : ''}"><span>Levens</span><b>${s.lives}<i> van ${Engine.LIVES}</i></b></div><div><span>Teamscore</span><b>${s.points}</b></div></div>
       ${list()}<div class="spacer"></div>
       <div class="row"><button class="btn quiet" data-act="pause">${paused ? 'Verder' : 'Pauze'}</button><button class="btn quiet" data-act="sound">${Sound.on ? 'Geluid uit' : 'Geluid aan'}</button><button class="btn quiet" data-act="stop">Stoppen</button></div>
@@ -67,7 +67,7 @@
   }
   // Pijlen uit het bord: de volgende mag
   function takeout() { if (s && !s.result && s.phase === 'ophalen') { const ev = Engine.nextPlayer(s); Sound.play('beurt'); handle(ev); render(); } }
-  function start() { Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); s = Engine.newGame(names.map((n, i) => n.trim() || 'Speler ' + (i + 1)), level); Spelers.remember(names); Spelers.begin('kaasalarm'); paused = false; shout('Kaasalarm!', 'Gooi op het groene bord om te klimmen.', 4); Sound.play('pand'); render(); }
+  function start() { names = Spelers.ready(names); if (!names.length) return; Spelers.save(names); Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); s = Engine.newGame(names, level); Spelers.remember(names); Spelers.begin('kaasalarm'); paused = false; shout('Kaasalarm!', 'Gooi op het groene bord om te klimmen.', 4); Sound.play('pand'); render(); }
 
   /* Verbinding met het echte bord */
   let status = 'zoeken', link = null, address = BoardLink.address();
@@ -94,7 +94,6 @@
     next: takeout, again: start,
     pause() { paused = !paused; render(); }, sound() { Sound.toggle(); render(); },
     stop() { if (s.result || confirm('Dit potje stoppen?')) { s = null; $('#shout').innerHTML = ''; Scene.clear(); render(); } },
-    add() { names.push('Speler ' + (names.length + 1)); Spelers.save(names); render(); }, remove() { names.pop(); Spelers.save(names); render(); },
   };
   $('#house').addEventListener('click', e => { const t = s && !s.result && Scene.target(e.clientX, e.clientY, s); if (!t) return; const p = Board.scatter(Board.pointFor(t), spread); receiveDart(Board.segmentAt(p.x, p.y)); });
   $('#side').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act[b.dataset.act](); });

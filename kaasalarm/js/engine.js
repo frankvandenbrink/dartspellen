@@ -10,11 +10,11 @@
   const TYPES = { goudse: { hp: 1, pace: 1, points: 10 }, edammer: { hp: 1, pace: .68, points: 20 }, oude: { hp: 2, pace: 1.4, points: 30 } };
   // floor = seconden per verdieping, group = gemiddeld aantal kazen per beurt in elk pand, rat = levens van de rat (zijn nummer 1 tot 3, 25 is 2, de roos 4)
   const DIFFICULTY = {
-    makkelijk: { floor: 15, group: [1.1, 1.3, 1.5], rat: 2, graze: true },
-    normaal: { floor: 14, group: [.7, .8, 1], rat: 4, graze: false },
-    moeilijk: { floor: 9, group: [1, 1.2, 1.4], rat: 4, graze: false },
+    makkelijk: { floor: 12, group: [1.2, 1.5, 1.8], rat: 2, graze: true },
+    normaal: { floor: 10, group: [1.1, 1.3, 1.5], rat: 4, graze: false },
+    moeilijk: { floor: 7, group: [1.2, 1.5, 1.8], rat: 4, graze: false },
   };
-  const FASTER = .08, SLOW = .4; // elk pand sneller, en rustiger terwijl iemand zijn pijlen haalt
+  const FASTER = .08, SLOW = .7; // elk pand sneller, en rustiger terwijl iemand zijn pijlen haalt
 
   function newGame(players, difficulty = 'normaal', seed = Math.floor(Math.random() * 2 ** 31)) {
     const s = { players: players.map(name => ({ name })), difficulty, seed, turn: 0, turns: 0, darts: [], log: [], hits: [], phase: 'gooien', pickAt: null, clock: 0, points: 0, smashed: 0, saves: 0, house: 1, floor: 0, best: 0, lives: LIVES, rat: DIFFICULTY[difficulty].rat, cheeses: [], queue: [], nextId: 1, climb: 0, result: null };
@@ -28,8 +28,8 @@
     const free = [2, 1, 0].map(d => ORDER.filter((_, i) => taken.every(t => Math.min((i - t + 20) % 20, (t - i + 20) % 20) > d))).find(l => l.length) || ORDER;
     return free[Math.floor(random(s) * free.length)];
   }
-  // In elk pand zijn er bij binnenkomst al drie kazen onderweg
-  function opening(s) { for (const h of [3.4, 4.5, 5.6]) s.cheeses.push({ id: s.nextId++, type: 'goudse', h, hp: 1, number: number(s) }); }
+  // In elk pand zijn er bij binnenkomst al vier kazen onderweg
+  function opening(s) { for (const h of [2.8, 3.8, 4.7, 5.6]) s.cheeses.push({ id: s.nextId++, type: 'goudse', h, hp: 1, number: number(s) }); }
   function group(s, wait) {
     const g = DIFFICULTY[s.difficulty].group[s.house - 1], n = Math.floor(g) + (random(s) < g % 1 ? 1 : 0);
     for (let i = 0; i < n; i++) { const r = random(s), type = s.turns > 0 && r < .1 + .05 * s.house ? 'oude' : s.turns > 0 && r > .9 - .1 * s.house ? 'edammer' : 'goudse'; s.queue.push({ type, at: s.clock + wait + i * 1.8 }); }
@@ -48,6 +48,7 @@
       const { type } = s.queue.shift(), c = { id: s.nextId++, type, h: RAT, hp: TYPES[type].hp, number: number(s) }; s.cheeses.push(c); ev.push({ kind: 'rolt', cheese: c });
     }
     for (const c of s.cheeses.slice()) {
+      if (!s.cheeses.includes(c)) continue; // net opgeruimd door een botsing
       const from = c.h; c.h -= speed(s, c) * dt;
       if (from > s.floor && c.h <= s.floor) {
         if (replay && !replay.has(c.id)) { c.h = s.floor + .08; continue; } // na een verbetering altijd nog een kans

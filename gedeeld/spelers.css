@@ -25,3 +25,8 @@
 @keyframes arcade-in { from { transform: translateX(-110%); } } @keyframes arcade-blink { 70% { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .arcade li, .arcade .dare { animation: none; } }
 @media (max-width: 800px) { .arcade { display: none; } }
+
+/* Spelers kiezen */
+.saved .new { box-shadow: none; text-decoration: underline; text-underline-offset: .2em; padding-inline: .5rem; }
+.weg { border: 0; background: none; color: inherit; font: 700 2.2rem/1 Archivo, sans-serif; width: 3rem; padding: 0; border-radius: .4rem; cursor: pointer; } .weg:hover { background: color-mix(in srgb, currentColor 18%, transparent); } .weg:focus-visible { outline: .2rem solid currentColor; }
+.tekort { font-weight: 750 !important; } .tekort:empty { display: none; }

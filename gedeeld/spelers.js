@@ -16,17 +16,17 @@
   const known = () => get('spelers', []);
   const spelling = n => known().find(k => low(k) === low(n)) || n.trim(); // jan en Jan zijn dezelfde speler
   function remember(names) { const list = known(); for (const n of names) if (!blank(n) && !list.some(k => low(k) === low(n))) list.push(n.trim()); set('spelers', list.sort((a, b) => a.localeCompare(b, 'nl'))); }
-  const forget = name => set('spelers', known().filter(k => low(k) !== low(name)));
-  function fill(names, min) { const out = names.slice(); while (out.length < min) out.push(''); return out.map((n, i) => n.trim() ? n : 'Speler ' + (i + 1)); }
-  // Wie er de vorige keer meededen, in welk spel dan ook
-  const load = (fallback, min, max) => fill(get('meedoen', fallback).slice(0, max), min);
+  const forget = name => { set('spelers', known().filter(k => low(k) !== low(name))); set('meedoen', get('meedoen', []).filter(k => low(k) !== low(name))); };
+  // Wie er de vorige keer meededen, in welk spel dan ook. Er komt nooit vanzelf iemand bij.
+  const load = (fallback, max) => get('meedoen', fallback).filter(n => n.trim()).slice(0, max);
   const save = names => set('meedoen', names);
-  function toggle(names, name, min, max) {
-    const i = names.findIndex(n => low(n) === low(name)), out = names.slice();
-    if (i >= 0) { out.splice(i, 1); return fill(out.map(n => blank(n) ? '' : n), min); }
-    const free = out.findIndex(blank); if (free >= 0) out[free] = name; else if (out.length < max) out.push(name);
-    return out;
+  // Klik op een bewaarde naam: doet mee of doet niet meer mee. Lege vakken en 'Speler 1' maken plaats voor een echte naam.
+  function toggle(names, name, max) {
+    if (names.some(n => low(n) === low(name))) return names.filter(n => low(n) !== low(name));
+    const out = names.filter(n => !blank(n)); return out.length < max ? [...out, name] : names;
   }
+  // Wie er echt meedoen: zonder lege vakken en zonder dubbele namen
+  const ready = names => names.map(n => n.trim()).filter((n, i, all) => n && all.findIndex(m => low(m) === low(n)) === i);
 
   /* Uitslagen: één lijst met potjes, de ranglijsten worden daaruit berekend */
   const games = () => get('potjes', []);
@@ -79,12 +79,28 @@
     if (html !== shown) screen.innerHTML = shown = html; // alleen bij een andere lijst opnieuw, anders begint de animatie steeds overnieuw
   }
 
-  /* Knoppen met bewaarde namen op het startscherm */
+  /* Spelers kiezen op het startscherm: bewaarde namen, een kruisje per speler en een knop voor een nieuwe naam */
   let setup = null;
   function chips() {
-    const names = setup.get(), full = names.length >= setup.max && !names.some(blank), list = known(); if (!list.length) return '';
-    return `<div class="saved" role="group" aria-label="Bewaarde spelers">${list.map(n => { const on = names.some(x => low(x) === low(n)); return `<button type="button" data-speler="${esc(n)}" aria-pressed="${on}"${!on && full ? ' disabled' : ''}>${esc(n)}</button>`; }).join('')}</div>`;
+    queueMicrotask(refresh);
+    return `<div class="saved" role="group" aria-label="Bewaarde spelers">${known().map(n => `<button type="button" data-speler="${esc(n)}">${esc(n)}</button>`).join('')}<button type="button" class="new" data-erbij>+ Nieuwe naam</button></div><p class="tekort" aria-live="polite"></p>`;
   }
-  doc?.addEventListener('click', e => { const b = e.target.closest('[data-speler]'); if (b && setup) setup.set(toggle(setup.get(), b.dataset.speler, setup.min, setup.max)); });
-  return { init(o) { setup = o; }, chips, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, arcade, arcadeHtml, rowsHtml, TITLE, TEAM };
+  const cross = (i, name) => `<button type="button" class="weg" data-weg="${i}" title="Doet niet mee" aria-label="${esc(name.trim() || 'Speler ' + (i + 1))} weghalen">×</button>`;
+  // Knoppen bijwerken zonder het scherm opnieuw te tekenen, want er kan net iemand aan het typen zijn
+  function refresh() {
+    const form = doc.querySelector('#setup'); if (!form) return;
+    const names = setup.get(), n = ready(names).length, full = names.filter(x => !blank(x)).length >= setup.max, short = setup.min - n;
+    form.querySelectorAll('[data-speler]').forEach(b => { const on = names.some(x => low(x) === low(b.dataset.speler)); b.setAttribute('aria-pressed', on); b.disabled = !on && full; });
+    form.querySelector('[data-erbij]').disabled = names.length >= setup.max;
+    form.querySelector('.tekort').textContent = short > 0 ? (n ? `Kies nog ${short} speler${short > 1 ? 's' : ''}.` : known().length ? 'Klik op de namen van wie er meedoen.' : 'Voeg een naam toe om te beginnen.') : '';
+    form.querySelector('button:not([type=button])').disabled = short > 0;
+  }
+  doc?.addEventListener('click', e => {
+    const b = e.target.closest('[data-speler], [data-weg], [data-erbij]'); if (!b || !setup) return; const names = setup.get();
+    if (b.dataset.speler) setup.set(toggle(names, b.dataset.speler, setup.max));
+    else if (b.dataset.weg) setup.set(names.filter((_, i) => i !== +b.dataset.weg));
+    else { let i = names.findIndex(n => !n.trim()); if (i < 0) { i = names.length; setup.set([...names, '']); } doc.querySelector(`[data-name="${i}"]`)?.focus(); }
+  });
+  doc?.addEventListener('input', e => { if (setup && e.target.dataset.name) setTimeout(refresh); }); // na het spel zelf, dat de naam eerst overneemt
+  return { init(o) { setup = o; }, chips, cross, ready, known, remember, forget, load, save, toggle, begin, board, finish, playing, top, result, arcade, arcadeHtml, rowsHtml, TITLE, TEAM };
 });

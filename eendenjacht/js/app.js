@@ -5,7 +5,7 @@
   const LEVELS = { makkelijk: 'Makkelijk', normaal: 'Normaal', moeilijk: 'Moeilijk' };
   let setup = store.get('setup', [{ name: 'Speler 1', level: 'normaal' }, { name: 'Speler 2', level: 'normaal' }]), s = null, paused = false, shoutLeft = 0, last = performance.now(), later = [];
   const levels = store.get('levels', Object.fromEntries(setup.map(p => [p.name, p.level]))), withLevel = names => names.map(name => ({ name, level: levels[name] || 'normaal' }));
-  setup = withLevel(Spelers.load(setup.map(p => p.name), 1, 6));
+  setup = withLevel(Spelers.load(setup.map(p => p.name), 6));
   // Wie meedoet geldt voor alle spellen, het niveau alleen voor dit spel
   function keep(level = true) { if (level) { for (const p of setup) levels[p.name] = p.level; store.set('levels', levels); } Spelers.save(setup.map(p => p.name)); }
   Spelers.init({ min: 1, max: 6, get: () => setup.map(p => p.name), set(names) { keep(); setup = withLevel(names); keep(false); render(); } });
@@ -51,17 +51,16 @@
   function receiveDart(dart) { if (!s || s.result || paused) return false; const ev = Engine.throwDart(s, dart); if (!ev) return false; handle(ev); return true; }
   function takeout() { if (s && !s.result && s.phase === 'ophalen') handle(Engine.nextPlayer(s)); }
   const fullscreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
-  function start() { Sound.wake(); if (status === 'verbonden') fullscreen(); Scene.clear(); later = []; paused = false; keep(); Spelers.remember(setup.map(p => p.name)); Spelers.begin('eendenjacht'); s = Engine.newGame(setup.map((p, i) => ({ ...p, name: p.name.trim() || 'Speler ' + (i + 1) }))); announce(); render(); }
+  function start() { keep(); const names = Spelers.ready(setup.map(p => p.name)); if (!names.length) return; setup = withLevel(names); Sound.wake(); if (status === 'verbonden') fullscreen(); Scene.clear(); later = []; paused = false; keep(); Spelers.remember(setup.map(p => p.name)); Spelers.begin('eendenjacht'); s = Engine.newGame(setup.map((p, i) => ({ ...p, name: p.name }))); announce(); render(); }
 
   const act = {
-    add() { setup.push({ name: 'Speler ' + (setup.length + 1), level: 'normaal' }); keep(); render(); }, remove() { setup.pop(); keep(); render(); },
     next() { handle(Engine.stopTurn(s)); if (s.phase === 'intro') return; takeout(); }, pause() { paused = !paused; if (paused) shout('Pauze', '', 1e9); else shoutLeft = .01; render(); }, sound() { Sound.toggle(); render(); },
     full() { if (document.fullscreenElement) document.exitFullscreen(); else fullscreen(); }, stop() { s = null; paused = false; later = []; Scene.clear(); $('#shout').innerHTML = ''; render(); }, again: start,
   };
 
   const panelSetup = () => `<form id="setup"><h1>Eendenjacht</h1>
-    ${setup.map((p, i) => `<div class="player c${i}"><i></i><input data-name="${i}" value="${esc(p.name)}" maxlength="12" aria-label="Naam van speler ${i + 1}"><select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, n]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`).join('')}
-    ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${setup.length > 5 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${setup.length < 2 ? ' disabled' : ''}>Speler eraf</button></div>
+    ${setup.map((p, i) => `<div class="player c${i}"><i></i><input data-name="${i}" value="${esc(p.name)}" maxlength="12" placeholder="Naam" aria-label="Naam van speler ${i + 1}"><select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, n]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${n}</option>`).join('')}</select>${Spelers.cross(i, p.name)}</div>`).join('')}
+    ${Spelers.chips()}
     <p>Gooi op het nummer onder de eend voordat hij wegvliegt. Dubbel en triple tellen dubbel en driedubbel.</p>
     <ul class="kinds"><li><b>100</b> Wilde eend</li><li><b class="r">200</b> Snelle taling, is eerder weg</li><li><b class="g">500</b> Gouden eend, verspringt steeds</li><li><b>25</b> Pakt de duurste eend</li><li><b>Roos</b> Pakt ze allemaal</li></ul>
     <p>Op Makkelijk blijven ze langer en telt het vak ernaast voor de helft.</p>
