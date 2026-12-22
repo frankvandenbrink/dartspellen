@@ -1,0 +1,15 @@
+.fix { all: unset; box-sizing: border-box; width: 100%; height: 100%; display: grid; place-items: center; cursor: pointer; position: relative; border-radius: inherit; }
+.fix::after { content: ''; position: absolute; right: .45rem; top: .45rem; width: 1.1rem; height: 1.1rem; background: currentColor; opacity: .55; clip-path: polygon(0 100%, 8% 68%, 68% 8%, 92% 32%, 32% 92%); }
+.fix:hover::after { opacity: 1; } .fix:focus-visible { outline: .25rem solid #ffd23f; outline-offset: .15rem; }
+.verbeter { margin: auto; border: 0; padding: 2.5vmin; border-radius: 2.5vmin; background: #13233b; color: #fff; font: 600 2.3vmin/1.4 Archivo, system-ui, sans-serif; max-width: 96vw; max-height: 98vh; }
+.verbeter[open] { display: flex; gap: 3.5vmin; align-items: center; } .verbeter::backdrop { background: rgb(4 10 22 / .72); }
+.verbeter svg { width: min(88vh, 58vw); flex: none; display: block; }
+.verbeter .rim { fill: #0a111d; } .verbeter text { fill: #fff; font: 800 20px Archivo, system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.verbeter svg [data-dart] { stroke: #9aa7b5; stroke-width: .7; cursor: pointer; }
+.verbeter .bed { fill: #1d1d1f; } .verbeter .bed.odd { fill: #f0e2bd; } .verbeter .ring { fill: #d23a35; } .verbeter .ring.odd { fill: #17865a; }
+.verbeter svg [data-dart].now { fill: #ffd23f; } .verbeter svg [data-dart]:hover { fill: #6fc3ff; }
+.verbeter-side { width: min(44vmin, 30vw); display: grid; gap: 2.2vmin; } .verbeter h2 { font: 800 4.4vmin/1.05 Archivo, system-ui, sans-serif; margin: 0; } .verbeter p { margin: 0; }
+.verbeter output { font: 800 10vmin/1 Archivo, system-ui, sans-serif; color: #6fc3ff; } .verbeter form { margin: 0; } .verbeter label { display: flex; align-items: center; justify-content: space-between; gap: 1vmin; }
+.verbeter input { width: 17vmin; font: inherit; color: #13233b; background: #fff; border: 0; border-radius: .8vmin; padding: 1vmin 1.4vmin; } .verbeter input.wrong { outline: .5vmin solid #ff7b6e; }
+.verbeter button { font: 800 2.4vmin Archivo, system-ui, sans-serif; border: 0; border-radius: 1.2vmin; padding: 1.7vmin; cursor: pointer; background: #ffd23f; color: #13233b; } .verbeter button.stay { background: none; color: #fff; box-shadow: inset 0 0 0 .3vmin #fff; }
+.verbeter :is(button, input):focus-visible { outline: .5vmin solid #6fc3ff; }

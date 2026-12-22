@@ -29,7 +29,7 @@
   function sidePlay() {
     const wait = s.phase === 'ophalen', next = esc(s.players[(s.turn + 1) % s.players.length].name);
     return `<h2>${esc(s.players[s.turn].name)}</h2>
-      <ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => s.darts[i] ? `<li class="used">${Board.label(s.darts[i])}</li>` : '<li></li>').join('')}</ol>
+      <ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => s.darts[i] ? `<li class="used">${Verbeter.button(s.darts[i], i)}</li>` : '<li></li>').join('')}</ol>
       <button class="btn" data-act="next"${wait ? '' : ' disabled'}>${wait ? `Pijlen gepakt, ${next} gooit` : 'Gooi drie pijlen'}</button>
       <p>${paused ? 'Pauze. Alles staat stil.' : wait ? 'Haal snel je pijlen, ze lopen door!' : 'Rood is bijna binnen. Vlak voor het huis raak telt dubbel.'}</p>
       <div class="facts"><div><span>Golf</span><b>${s.wave}<i> van ${Engine.WAVES.length}</i></b></div><div class="${s.lives < 3 ? 'low' : ''}"><span>Levens</span><b>${s.lives}<i> van ${Engine.LIVES}</i></b></div><div><span>Teamscore</span><b>${s.points}</b></div></div>
@@ -73,7 +73,12 @@
     link?.close();
     link = BoardLink.connect(address, { onEvent: onBoard, onStatus(x) { status = x; document.querySelectorAll('.link-status').forEach(n => { n.dataset.link = x; n.textContent = BoardLink.TEXT[x]; }); } });
   }
+  // Vervangt de pijlen vanaf index: door het bord verbeterd of door jullie aangewezen
+  function correct(index, darts) { if (!s?.darts[index]) return; const ev = Engine.correct(s, index, darts); if (!s.result) s.saved = false; handle(ev); render(); }
+  Verbeter.init({ dart: i => s?.darts[i], fix: (i, d) => correct(i, [d, ...s.darts.slice(i + 1)]) });
   function onBoard(e) {
+    if (Verbeter.later(e, onBoard)) return;
+    if (e.kind === 'correctie' && s) return correct(e.index, Verbeter.keep(s.darts, e));
     if (!s || s.result || paused) return;
     if (e.kind === 'pijl') receiveDart(e.dart);
     // Ook met minder dan drie herkende pijlen (afketser) is de beurt voorbij zodra ze eruit gaan
@@ -103,6 +108,7 @@
   document.addEventListener('keydown', e => { if (e.target.closest('input, select, button')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); takeout(); } });
 
   function step(dt) {
+    if (Verbeter.open) return; // tijdens het verbeteren staat alles stil
     if (s && !paused) { handle(Engine.tick(s, dt)); if (s && !s.result && s.zombies.length && (nextGroan -= dt) < 0) { Sound.play('grom', s.zombies[Math.floor(Math.random() * s.zombies.length)].type); nextGroan = 3 + Math.random() * 4; } }
     Sound.ambient(dt, s && !paused && !s.result ? s.zombies.map(z => z.dist) : null);
     if (shoutTimer > 0 && (shoutTimer -= dt) <= 0) $('#shout').innerHTML = '';
@@ -110,10 +116,10 @@
   let walk = 0;
   function frame(now) {
     const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt);
-    const moving = s && !paused && !s.result; if (moving) walk += dt;
+    const moving = s && !paused && !Verbeter.open && !s.result; if (moving) walk += dt;
     Scene.draw(s, dt, walk); requestAnimationFrame(frame);
   }
   render(); document.fonts.load('40px Bowlby').finally(() => requestAnimationFrame(frame));
   connectBoard();
-  window.zombies = { receiveDart, takeout, step, get state() { return s; } };
+  window.zombies = { receiveDart, takeout, step, onBoard, get state() { return s; } };
 })();

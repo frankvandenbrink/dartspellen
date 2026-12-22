@@ -12,10 +12,12 @@
     link?.close();
     link = BoardLink.connect(address, { onEvent: onBoard, onStatus(x) { const change = (x === 'verbonden') !== (status === 'verbonden'); status = x; document.querySelectorAll('.link-status').forEach(n => { n.dataset.link = x; n.textContent = BoardLink.TEXT[x]; }); if (change && s && !s.result) render(); } });
   }
+  Verbeter.init({ dart: i => s?.darts[i]?.dart, fix(i, d) { handle(Engine.correct(s, i, d)); render(); } });
   function onBoard(e) {
+    if (Verbeter.later(e, onBoard)) return;
     if (!s || s.result || paused) return;
     if (e.kind === 'pijl') receiveDart(e.dart);
-    if (e.kind === 'correctie') { e.darts.forEach((d, i) => { const old = s.darts[e.index + i]?.dart; if (old && (old.number !== d.number || old.multiplier !== d.multiplier)) handle(Engine.correct(s, e.index + i, d)); }); render(); }
+    if (e.kind === 'correctie') { Verbeter.keep(s.darts.map(r => r.dart), e).forEach((d, i) => { const old = s.darts[e.index + i]?.dart; if (old && (old.number !== d.number || old.multiplier !== d.multiplier)) handle(Engine.correct(s, e.index + i, d)); }); render(); }
     if ((e.kind === 'ophalen' || e.kind === 'takeout') && s.darts.length) handle(Engine.stopTurn(s));
     if (e.kind === 'takeout') takeout();
   }
@@ -65,7 +67,7 @@
   function bar() {
     const wait = s.phase === 'ophalen';
     return `<div class="turn c${s.turn}"><h2>${name()}</h2><p>${wait && s.darts.length ? 'Haal je pijlen' : s.round === s.rounds ? 'Laatste ronde' : `Ronde ${s.round} van ${s.rounds}`}</p></div>
-      <ul class="shells" aria-label="Pijlen">${[0, 1, 2].map(i => { const d = s.darts[i]; return d ? `<li class="used${d.hits.length ? ' hit' : ''}">${Board.label(d.dart)}</li>` : '<li></li>'; }).join('')}</ul>
+      <ul class="shells" aria-label="Pijlen">${[0, 1, 2].map(i => { const d = s.darts[i]; return d ? `<li class="used${d.hits.length ? ' hit' : ''}">${Verbeter.button(d.dart, i)}</li>` : '<li></li>'; }).join('')}</ul>
       <div class="tools">${linkLine()}${status === 'verbonden' ? '' : '<form id="type"><input placeholder="Klik een eend, of typ T20" aria-label="Worp intypen, bijvoorbeeld T20" autocomplete="off"></form>'}
         <div class="row"><button class="btn quiet" data-act="next">Volgende</button><button class="btn quiet" data-act="pause">${paused ? 'Verder' : 'Pauze'}</button><button class="btn quiet" data-act="stop">Stop</button></div>
         <div class="row"><button class="btn quiet" data-act="full">Volledig scherm</button><button class="btn quiet" data-act="sound">${Sound.on ? 'Geluid uit' : 'Geluid aan'}</button></div></div>
@@ -86,10 +88,11 @@
   $('#view').addEventListener('click', e => { if (!s || status === 'verbonden') return; const id = Scene.duckAt(e.clientX, e.clientY), d = s.ducks.find(q => q.id === id); receiveDart(d ? { number: d.number, multiplier: 1 } : { number: 0, multiplier: 0 }); });
 
   function step(dt) {
+    if (Verbeter.open) return; // tijdens het verbeteren staat alles stil
     if (s && !paused) { handle(Engine.tick(s, dt)); for (const w of later.slice()) if ((w.sec -= dt) <= 0) { later.splice(later.indexOf(w), 1); w.fn(); } }
     if (shoutLeft > 0 && (shoutLeft -= dt) <= 0) $('#shout').innerHTML = '';
   }
-  function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); Scene.draw(s, paused ? 0 : dt, !paused); requestAnimationFrame(frame); }
+  function frame(now) { const dt = Math.min(.1, (now - last) / 1000); last = now; step(dt); const still = paused || Verbeter.open; Scene.draw(s, still ? 0 : dt, !still); requestAnimationFrame(frame); }
   Scene.onsplash = () => Sound.play('plons');
   Scene.init($("#view")); render(); connectBoard();
   document.fonts.load('40px Jersey').finally(() => { Scene.size(); requestAnimationFrame(frame); });

@@ -25,7 +25,7 @@
     const wait = s.phase === 'ophalen', next = esc(who((s.turn + 1) % s.players.length)), end = s.fallen && s.tree === Engine.TREES;
     const hint = s.fallen ? 'De piek is eraf. Haal je pijlen.' : wait ? 'Haal je pijlen uit het bord.' : Engine.peakOpen(s) ? (s.wobble ? 'De piek wiebelt! Nog één keer 25 en hij valt.' : 'De piek is vrij: roos in één keer, of twee keer 25.') : 'Gooi op een bal die licht geeft.';
     return `<p class="treeno">Boom ${s.tree} van ${Engine.TREES}</p><h2>${esc(who(s.turn))}</h2>
-      <ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => s.darts[i] ? `<li class="used">${Board.label(s.darts[i])}</li>` : '<li></li>').join('')}</ol>
+      <ol class="darts" aria-label="Pijlen van deze beurt">${[0, 1, 2].map(i => s.darts[i] ? `<li class="used">${Verbeter.button(s.darts[i], i)}</li>` : '<li></li>').join('')}</ol>
       <button class="btn" data-act="next"${wait ? '' : ' disabled'}>${!wait ? 'Gooi drie pijlen' : end ? 'Naar de uitslag' : s.fallen ? 'Volgende boom' : `Pijlen gepakt, ${next} gooit`}</button><p class="hint">${hint}</p>${list()}<div class="spacer"></div>
       <div class="row"><button class="btn quiet" data-act="undo"${past.length ? '' : ' disabled'}>Pijl terug</button><button class="btn quiet" data-act="sound">${Sound.on ? 'Geluid uit' : 'Geluid aan'}</button><button class="btn quiet" data-act="stop">Stoppen</button></div>
       ${linkLine()}<div class="practice"><label>Nepworp <select id="spread">${SPREADS.map(([t, v]) => `<option value="${v}"${v === spread ? ' selected' : ''}>${t}</option>`).join('')}</select></label><form id="type"><input placeholder="bv. T20" aria-label="Worp intypen, bijvoorbeeld T20" autocomplete="off"></form></div>`;
@@ -53,7 +53,7 @@
   function receiveDart(dart) {
     if (!s || s.result || s.phase !== 'gooien') return false;
     past.push(JSON.stringify(s)); if (past.length > 60) past.shift();
-    const ev = Engine.throwDart(s, { number: dart.number, multiplier: dart.multiplier }); Sound.play('worp'); handle(ev); render(); return true;
+    const ev = Engine.throwDart(s, { number: dart.number, multiplier: dart.multiplier, fixed: dart.fixed }); Sound.play('worp'); handle(ev); render(); return true;
   }
   function takeout() { if (s && !s.result && s.phase === 'ophalen') { past.push(JSON.stringify(s)); Sound.play('beurt'); handle(Engine.nextPlayer(s)); render(); } }
   function undo() { if (!past.length) return; do s = JSON.parse(past.pop()); while (s.phase === 'ophalen' && past.length); Scene.clear(); $('#shout').innerHTML = ''; render(); }
@@ -64,11 +64,18 @@
   const linkLine = () => `<p class="link-status" data-link="${status}">${BoardLink.TEXT[status]}</p>`;
   const linkForm = () => `<a class="other-game" href="../index.html">Ander spel kiezen</a>${linkLine()}<label class="link-address">Adres van het bord <input id="address" value="${esc(address)}" spellcheck="false" autocomplete="off"></label>`;
   function connectBoard() { link?.close(); link = BoardLink.connect(address, { onEvent: onBoard, onStatus(x) { status = x; document.querySelectorAll('.link-status').forEach(n => { n.dataset.link = x; n.textContent = BoardLink.TEXT[x]; }); } }); }
+  // Terug naar de stand van vóór die pijl, en de verbeterde pijlen opnieuw gooien
+  function correct(index, darts) {
+    if (s.darts.length <= index || past.length < s.darts.length - index) return;
+    const ended = s.phase === 'ophalen' && !s.fallen; while (s.darts.length > index) s = JSON.parse(past.pop());
+    Scene.clear(); $('#shout').innerHTML = ''; darts.forEach(receiveDart); if (ended) s.phase = 'ophalen'; render();
+  }
+  Verbeter.init({ dart: i => s?.darts[i], fix: (i, d) => correct(i, [d, ...s.darts.slice(i + 1)]) });
   function onBoard(e) {
+    if (Verbeter.later(e, onBoard)) return;
     if (!s || s.result) return;
     if (e.kind === 'pijl') receiveDart(e.dart);
-    // Autodarts verbetert een pijl: terug naar de stand van vóór die pijl en de verbeterde pijlen opnieuw gooien
-    if (e.kind === 'correctie' && s.darts.length > e.index) { while (s.darts.length > e.index && past.length) s = JSON.parse(past.pop()); Scene.clear(); $('#shout').innerHTML = ''; render(); e.darts.forEach(receiveDart); }
+    if (e.kind === 'correctie') correct(e.index, Verbeter.keep(s.darts, e));
     // Ook met minder dan drie herkende pijlen (afketser) is de beurt voorbij zodra ze eruit gaan
     if ((e.kind === 'ophalen' || e.kind === 'takeout') && s.darts.length && s.phase === 'gooien') { s.phase = 'ophalen'; render(); }
     if (e.kind === 'takeout') takeout();

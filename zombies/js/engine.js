@@ -28,7 +28,7 @@
   const LIVES = 5, NEAR = .55, CLOSE = .22, FASTER = .05; // CLOSE: zo dicht bij het huis is het 'net op tijd'
 
   function newGame(players, difficulty = 'normaal', rng = Math.random) {
-    const s = { players: players.map(name => ({ name })), points: 0, kills: 0, saves: 0, difficulty, rng, turn: 0, darts: [], phase: 'gooien', wave: 1, turns: 0, lives: LIVES, zombies: [], queue: [], nextId: 1, clock: 0, result: null };
+    const s = { players: players.map(name => ({ name })), points: 0, kills: 0, saves: 0, log: [], difficulty, rng, turn: 0, darts: [], phase: 'gooien', wave: 1, turns: 0, lives: LIVES, zombies: [], queue: [], nextId: 1, clock: 0, result: null };
     group(s, 1.5); return s;
   }
   // De groep van deze beurt klimt kort na elkaar uit het graf
@@ -64,9 +64,10 @@
   // Gewonnen: alle groepen zijn geweest en er loopt niets meer
   function checkWon(s, ev) { if (!s.result && s.turns >= TURNS - 1 && !s.queue.length && !s.zombies.length) { s.result = 'gewonnen'; ev.push({ kind: 'gewonnen' }); } }
   function hurt(s, z, damage, ev, how) {
-    z.hp -= damage;
+    const hit = { z, damage, points: 0, close: false, dead: false }; z.hp -= damage; s.log.at(-1).hits.push(hit);
     if (z.hp > 0) return ev.push({ kind: 'geraakt', zombie: z, damage, how });
     const close = z.dist <= CLOSE, points = TYPES[z.type].points * (close ? 2 : 1);
+    Object.assign(hit, { points, close, dead: true });
     s.points += points; s.kills++; if (close) s.saves++;
     s.zombies = s.zombies.filter(x => x !== z); ev.push({ kind: 'dood', zombie: z, how, points, close });
   }
@@ -74,8 +75,11 @@
 
   function throwDart(s, dart) {
     if (s.result || s.phase !== 'gooien') return null;
+    const ev = play(s, dart); checkWon(s, ev); return ev;
+  }
+  function play(s, dart) {
     const ev = [];
-    s.darts.push(dart);
+    s.darts.push(dart); s.log.push({ clock: s.clock, hits: [] }); // logboek, om een pijl te kunnen verbeteren
     if (dart.number === 25) {
       const roos = dart.multiplier === 2;
       ev.push({ kind: 'granaat', roos });
@@ -94,13 +98,33 @@
       }
     } else ev.push({ kind: 'mis' });
     if (s.darts.length === 3) s.phase = 'ophalen';
-    checkWon(s, ev);
     return ev;
+  }
+  // Vervangt de pijlen vanaf index. De zombies stonden toen verder weg, dus elke pijl telt op de plek van dat moment.
+  // Wie onterecht was neergehaald, loopt verder waar hij nu had moeten zijn.
+  function correct(s, index, darts) {
+    if (!s.darts[index] || s.result === 'verloren') return [];
+    const ended = s.phase === 'ophalen', old = s.log.splice(index), revived = new Set(), move = (z, sec) => { z.dist -= speed(s, z) * sec; };
+    s.result = null;
+    for (const rec of old.slice().reverse()) for (const h of rec.hits.slice().reverse()) {
+      h.z.hp += h.damage; if (!h.dead) continue;
+      s.points -= h.points; s.kills--; if (h.close) s.saves--;
+      move(h.z, s.clock - rec.clock); s.zombies.push(h.z); revived.add(h.z);
+    }
+    s.darts.length = index; const ev = [];
+    darts.slice(0, 3 - index).forEach((dart, i) => {
+      const clock = old[i]?.clock ?? s.clock, ago = s.clock - clock;
+      s.zombies.forEach(z => move(z, -ago)); const later = s.zombies.filter(z => z.dist > 1.0001); s.zombies = s.zombies.filter(z => !later.includes(z));
+      const now = play(s, dart); s.log.at(-1).clock = clock; if (!i) ev.push(...now);
+      s.zombies.push(...later); s.zombies.forEach(z => move(z, ago));
+    });
+    for (const z of s.zombies) if (revived.has(z)) z.dist = Math.max(z.dist, .08); // nog net een kans
+    s.phase = ended || s.darts.length === 3 ? 'ophalen' : 'gooien'; checkWon(s, ev); return ev;
   }
   function nextPlayer(s) {
     const ev = [];
     if (s.result) return ev;
-    s.turn = (s.turn + 1) % s.players.length; s.darts = []; s.phase = 'gooien';
+    s.turn = (s.turn + 1) % s.players.length; s.darts = []; s.log = []; s.phase = 'gooien';
     return advance(s, ev, .3);
   }
   function advance(s, ev, wait) {
@@ -108,5 +132,5 @@
     if (s.turns % 3 === 0) { const repaired = s.lives < LIVES; s.lives = Math.min(LIVES, s.lives + DIFFICULTY[s.difficulty].repair); s.wave++; ev.push({ kind: 'golf', wave: s.wave, repaired }); }
     group(s, wait); return ev;
   }
-  return { LANES, TYPES, DIFFICULTY, WAVES, TURNS, LIVES, NEAR, CLOSE, newGame, tick, throwDart, nextPlayer, spawn };
+  return { LANES, TYPES, DIFFICULTY, WAVES, TURNS, LIVES, NEAR, CLOSE, newGame, tick, throwDart, correct, nextPlayer, spawn };
 });
