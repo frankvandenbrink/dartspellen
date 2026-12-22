@@ -8,11 +8,11 @@
   // stay = hoe lang hij blijft ten opzichte van een gewone eend
   const TYPES = { woerd: { points: 100, stay: 1 }, taling: { points: 200, stay: .72 }, goud: { points: 500, stay: 1 } };
   const LEVELS = { makkelijk: { stay: 1.4, graze: true }, normaal: { stay: 1, graze: false }, moeilijk: { stay: .72, graze: false } };
-  const ROUNDS = { 1: 8, 2: 8, 3: 6, 4: 5, 5: 4, 6: 4 };
+  const ROUNDS = 6; // voor elk aantal spelers gelijk, zodat scores te vergelijken zijn
   const INTRO = 7, FIRST = 16, LAST = 11, HOP = 3.5, GRACE = 1, PERFECT = 300, IDLE = 6;
 
   function newGame(players, rng = Math.random) {
-    const s = { players: players.map(p => ({ name: p.name, level: p.level || 'normaal', score: 0, hits: 0 })), rounds: ROUNDS[players.length], round: 1, turn: 0, clock: 0, nextId: 1, rng, result: null };
+    const s = { players: players.map(p => ({ name: p.name, level: p.level || 'normaal', score: 0, hits: 0 })), rounds: ROUNDS, round: 1, turn: 0, clock: 0, nextId: 1, rng, result: null };
     startTurn(s); return s;
   }
   const progress = s => s.rounds > 1 ? (s.round - 1) / (s.rounds - 1) : 0;

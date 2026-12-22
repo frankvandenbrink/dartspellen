@@ -30,6 +30,14 @@ Dit is een hobbyproject en geen product van Autodarts. De koppeling is niet offi
 
 Heeft het bord een pijl verkeerd gemeten, klik dan op die pijl en wijs op het dartbord aan waar hij echt zit. Dat kan in elk spel, zolang de pijlen van die beurt nog in beeld staan. Het spel wacht zolang het venster open is. Verbetert Autodarts zelf een pijl, dan nemen de spellen dat ook over. De code hiervoor staat in `gedeeld/`.
 
+## Spelers en highscores
+
+Namen worden bewaard zodra je een spel start, en gelden voor alle spellen. Op het startscherm klik je een bewaarde naam aan of uit. De ranglijsten staan op `highscores.html` en op het eindscherm van elk spel.
+
+- Alleen potjes met minstens één pijl van het echte bord tellen mee.
+- Wereldbord telt gewonnen potjes, Zombies de teamscore per niveau, Eendenjacht en De Piek de beste score per speler. De Piek telt vanaf twee spelers.
+- Alles staat in de browser van de computer waarop je speelt (localStorage). Wis je daar de sitegegevens, dan zijn namen en scores weg.
+
 ## Testen
 
 ```sh

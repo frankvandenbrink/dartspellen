@@ -13,6 +13,11 @@
   const PAWN = 'M0-13a5.5 5.5 0 0 1 3.4 9.8c.5 4.6 2 7.4 4.6 9.7V11H-8V6.500c2.600-2.300 4.100-5.100 4.600-9.700A5.500 5.500 0 0 1 0-13z';
 
   let setup = store.get('setup', [{ name: 'Speler 1', level: 'normaal' }, { name: 'Speler 2', level: 'normaal' }]);
+  const levels = store.get('levels', Object.fromEntries(setup.map(p => [p.name, p.level]))), withLevel = names => names.map(name => ({ name, level: levels[name] || 'normaal' }));
+  setup = withLevel(Spelers.load(setup.map(p => p.name), 2, 4));
+  // Wie meedoet geldt voor alle spellen, het niveau alleen voor dit spel
+  function keep(level = true) { if (level) { for (const p of setup) levels[p.name] = p.level; store.set('levels', levels); } Spelers.save(setup.map(p => p.name)); }
+  Spelers.init({ min: 2, max: 4, get: () => setup.map(p => p.name), set(names) { keep(); setup = withLevel(names); keep(false); render(); } });
   let spread = store.get('spread', 14);
   let game = null, history = [];
   // Hangt het echte bord ernaast, dan krijgt de kaart het hele scherm en vervalt het getekende dartbord
@@ -148,7 +153,7 @@
       ${setup.map((p, i) => `<div class="player c${i}"><span class="chip"><svg viewBox="-10 -14 20 26" aria-hidden="true"><path d="${PAWN}"/></svg></span>
         <input data-name="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Naam van speler ${i + 1}">
         <select data-level="${i}" aria-label="Niveau van speler ${i + 1}">${Object.entries(LEVELS).map(([v, t]) => `<option value="${v}"${p.level === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}
-      <div class="row"><button type="button" class="btn quiet" data-act="add"${setup.length > 3 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${setup.length < 3 ? ' disabled' : ''}>Speler eraf</button></div>
+      ${Spelers.chips()}<div class="row"><button type="button" class="btn quiet" data-act="add"${setup.length > 3 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${setup.length < 3 ? ' disabled' : ''}>Speler eraf</button></div>
       <p>Een beginner krijgt bij elke treffer 1 leger extra kracht. Bij een gevorderde telt elke treffer 1 minder, met minstens 1.</p>
       <div class="spacer"></div>${linkForm()}
       <p>Jullie spelen ${L.rounds} rondes. Wie dan de meeste landen heeft, wint. Met ${L.goal} landen win je meteen.</p>
@@ -158,7 +163,7 @@
   function sideResult() {
     const r = game.result, w = r.winners;
     return `<div class="turn c${w[0]}"><h2>${w.length > 1 ? 'Gelijkspel' : playerName(w[0]) + ' wint'}</h2><p>${landsText(r.ranking[0].lands)}, ${armiesText(r.ranking[0].armies)}</p></div>
-      <div class="setup"><ol class="final">${r.ranking.map(x => `<li class="c${x.player}"><i></i><b>${playerName(x.player)}</b><span>${landsText(x.lands)}</span></li>`).join('')}</ol><div class="spacer"></div>
+      <div class="setup"><ol class="final">${r.ranking.map(x => `<li class="c${x.player}"><i></i><b>${playerName(x.player)}</b><span>${landsText(x.lands)}</span></li>`).join('')}</ol>${Spelers.result('wereldbord', { players: game.players.map((p, i) => ({ name: p.name, level: p.level, won: w.includes(i) })) })}<div class="spacer"></div>
       <button class="btn" data-act="again">Nog een potje</button><div class="row"><button class="btn quiet" data-act="undo">Laatste pijl terug</button><button class="btn quiet" data-act="stop">Spelers wijzigen</button></div></div>`;
   }
 
@@ -183,6 +188,7 @@
   }
 
   function render() {
+    if (game && !game.result) Spelers.playing('wereldbord');
     const now = !!game && !game.result && real && !practice;
     if (now !== wide) { wide = now; document.body.classList.toggle('wide', wide); buildMap(); }
     paintMap();
@@ -235,7 +241,7 @@
     commit(Rules.throwDart(game, dart)); animate(game.darts.at(-1), before); return true;
   }
   const fullscreen = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); };
-  function start() { if (real) fullscreen(); game = Rules.newGame(setup.map((p, i) => ({ ...p, name: p.name.trim() || 'Speler ' + (i + 1) }))); history = []; store.set('game', game); render(); }
+  function start() { if (real) fullscreen(); keep(); Spelers.remember(setup.map(p => p.name)); Spelers.begin('wereldbord'); game = Rules.newGame(setup.map((p, i) => ({ ...p, name: p.name.trim() || 'Speler ' + (i + 1) }))); history = []; store.set('game', game); render(); }
 
 
   /* Verbinding met het echte bord */
@@ -255,7 +261,7 @@
   function onBoard(e) {
     if (Verbeter.later(e, onBoard)) return;
     if (!game || game.result) return;
-    if (e.kind === 'pijl') receiveDart(e.dart);
+    if (e.kind === 'pijl') { Spelers.board('wereldbord'); receiveDart(e.dart); }
     if (e.kind === 'takeout' && game.darts.length) act.next();
     if (e.kind === 'correctie') correct(e.index, Verbeter.keep(game.darts.map(x => x.dart), e));
   }
@@ -267,8 +273,8 @@
     again: start,
     practice: () => { practice = !practice; render(); },
     full: () => { if (document.fullscreenElement) document.exitFullscreen(); else fullscreen(); },
-    add: () => { setup.push({ name: 'Speler ' + (setup.length + 1), level: 'normaal' }); store.set('setup', setup); render(); },
-    remove: () => { setup.pop(); store.set('setup', setup); render(); },
+    add: () => { setup.push({ name: 'Speler ' + (setup.length + 1), level: 'normaal' }); keep(); render(); },
+    remove: () => { setup.pop(); keep(); render(); },
   };
 
   $('#side').addEventListener('click', e => {
@@ -282,7 +288,7 @@
   $('#side').addEventListener('input', e => {
     const { name, level } = e.target.dataset;
     if (name) setup[name].name = e.target.value; if (level) setup[level].level = e.target.value;
-    if (name || level) store.set('setup', setup);
+    if (name || level) keep(!!level);
     if (e.target.id === 'spread') { spread = +e.target.value; store.set('spread', spread); }
   });
   $('#side').addEventListener('submit', e => {
