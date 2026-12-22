@@ -10,9 +10,9 @@
   const TYPES = { goudse: { hp: 1, pace: 1, points: 10 }, edammer: { hp: 1, pace: .68, points: 20 }, oude: { hp: 2, pace: 1.4, points: 30 } };
   // floor = seconden per verdieping, group = gemiddeld aantal kazen per beurt in elk pand, rat = levens van de rat (zijn nummer 1 tot 3, 25 is 2, de roos 4)
   const DIFFICULTY = {
-    makkelijk: { floor: 12, group: [1.2, 1.5, 1.8], rat: 2, graze: true },
-    normaal: { floor: 10, group: [1.1, 1.3, 1.5], rat: 4, graze: false },
-    moeilijk: { floor: 7, group: [1.2, 1.5, 1.8], rat: 4, graze: false },
+    makkelijk: { floor: 11, group: [1.3, 1.6, 1.9], rat: 2, graze: true },
+    normaal: { floor: 9.5, group: [1.2, 1.4, 1.6], rat: 4, graze: false },
+    moeilijk: { floor: 6.5, group: [1.3, 1.6, 1.9], rat: 4, graze: false },
   };
   const FASTER = .08, SLOW = .7; // elk pand sneller, en rustiger terwijl iemand zijn pijlen haalt
 
