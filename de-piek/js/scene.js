@@ -1,15 +1,15 @@
 // Tekent dorp, boom en ballen. Dorp en boom staan klaar op een apart canvas, alleen wat beweegt wordt opnieuw getekend.
 window.Scene = (function () {
   'use strict';
-  const W = 1440, H = 1080, CX = 720, R = 57, PITCH = 142, ROW = 143, BASE = 868, PEAK_Y = 196, TAU = Math.PI * 2;
+  const W = 1440, H = 1080, CX = 720, R = 80, PITCH = 178, ROW = 232, BASE = 826, PEAK_Y = 196, TAU = Math.PI * 2;
   // Kleur zegt hoeveel een bal waard is
-  const TONE = [['#4f8df7', '#1d4fb8'], ['#25c3c9', '#0b7d8c'], ['#ff6f9f', '#c12a63'], ['#ff8a3d', '#c94f0c'], ['#ffd23f', '#d18f00']], NAVY = '#101b45', SNOW = '#eef4ff';
+  const TONE = [['#4f8df7', '#1d4fb8'], ['#ff6f9f', '#c12a63'], ['#ffd23f', '#d18f00']], RING = ['', 'D', 'T'], KIND = ['Single', 'Dubbel', 'Triple'], TOP = Engine.ROWS.length - 1, NAVY = '#101b45', SNOW = '#eef4ff';
   let cv, g, base, k = 1, ox = 0, oy = 0, ratio = 1, time = 0, fx = [], bits = [], party = 0, shake = 0, sway = 0;
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   const flakes = Array.from({ length: 90 }, () => ({ x: rnd(), y: rnd(), r: 2 + rnd() * 4, v: .025 + rnd() * .05, p: rnd() * 7 }));
   const spot = b => [CX + (b.col - (Engine.ROWS[b.row] - 1) / 2) * PITCH, BASE - b.row * ROW];
   const lamps = [];
-  for (let row = 0; row < 5; row++) { const half = Engine.ROWS[row] * PITCH / 2 + 26, y = BASE - row * ROW + 71, n = Engine.ROWS[row] * 3; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1; lamps.push([CX + u * half, y + 20 * (1 - u * u) - 6, (i + row) % 4]); } }
+  for (let row = 0; row <= TOP; row++) { const half = Engine.ROWS[row] * PITCH / 2 + 26, y = BASE - row * ROW + 99, n = Engine.ROWS[row] * 4; for (let i = 0; i <= n; i++) { const u = i / n * 2 - 1; lamps.push([CX + u * half, y + 20 * (1 - u * u) - 6, (i + row) % 4]); } }
 
   function init(canvas) { cv = canvas; g = cv.getContext('2d'); size(); addEventListener('resize', size); }
   function size() {
@@ -34,16 +34,16 @@ window.Scene = (function () {
     // Stam en lagen van de boom
     b.fillStyle = '#5d3a35'; b.fillRect(CX - 42, 930, 84, 108); b.fillStyle = '#b23a4b'; b.beginPath(); b.moveTo(CX - 88, 986); b.lineTo(CX + 88, 986); b.lineTo(CX + 66, 1052); b.lineTo(CX - 66, 1052); b.fill(); b.fillStyle = '#d9576a'; b.fillRect(CX - 96, 974, 192, 22);
     b.fillStyle = 'rgba(60,70,140,.25)'; b.beginPath(); b.ellipse(CX, 1052, 230, 16, 0, 0, TAU); b.fill();
-    for (let row = 0; row < 5; row++) tier(b, row);
+    for (let row = 0; row <= TOP; row++) tier(b, row);
     // Cadeaus
     const gift = (x, w, h, c, r) => { b.fillStyle = c; b.fillRect(x, 1052 - h, w, h); b.fillStyle = r; b.fillRect(x + w / 2 - 6, 1052 - h, 12, h); b.fillRect(x, 1052 - h * .62, w, 10); b.strokeStyle = r; b.lineWidth = 7; for (const d of [-1, 1]) { b.beginPath(); b.ellipse(x + w / 2 + d * 13, 1052 - h - 9, 12, 8, d * .5, 0, TAU); b.stroke(); } };
     gift(430, 96, 70, '#ff8a3d', SNOW); gift(536, 66, 92, '#25a3b9', '#ffd23f'); gift(846, 78, 66, '#ff6f9f', SNOW); gift(934, 104, 88, '#4f6fe0', '#ffd23f');
   }
   function tier(b, row) {
-    const y = BASE - row * ROW, half = Engine.ROWS[row] * PITCH / 2 + 38, up = row === 4 ? 12 : (Engine.ROWS[row + 1] * PITCH / 2) * .72, top = row === 4 ? y - 118 : y - 96, bottom = y + 72, n = Engine.ROWS[row] * 2, dark = ['#0f5148', '#126054'][row % 2];
+    const y = BASE - row * ROW, half = Engine.ROWS[row] * PITCH / 2 + 38, up = row === TOP ? 12 : (Engine.ROWS[row + 1] * PITCH / 2) * .72, top = row === TOP ? y - 172 : y - 158, bottom = y + 100, n = Engine.ROWS[row] * 3, dark = ['#0f5148', '#126054'][row % 2];
     const shape = drop => { b.beginPath(); b.moveTo(CX - up, top); b.quadraticCurveTo(CX - half * .82, y + 6, CX - half, bottom - 12 + drop); for (let i = 0; i < n; i++) { const x0 = CX - half + i * 2 * half / n, x1 = x0 + 2 * half / n; b.quadraticCurveTo((x0 + x1) / 2, bottom + 40 + drop, x1, bottom - 12 + drop); } b.quadraticCurveTo(CX + half * .82, y + 6, CX + up, top); b.closePath(); };
     b.fillStyle = 'rgba(5,25,40,.4)'; shape(14); b.fill(); b.fillStyle = dark; shape(0); b.fill();
-    b.save(); shape(0); b.clip(); b.strokeStyle = 'rgba(80,190,150,.2)'; b.lineWidth = 5; b.lineCap = 'round'; for (let i = 0; i < 70 + row * 4; i++) { const x = CX + (rnd() * 2 - 1) * half, Y = top + rnd() * (bottom - top + 20), a = (x - CX) / half * .8; b.beginPath(); b.moveTo(x, Y); b.lineTo(x + Math.sin(a) * 26, Y + 24); b.stroke(); } b.restore();
+    b.save(); shape(0); b.clip(); b.strokeStyle = 'rgba(80,190,150,.2)'; b.lineWidth = 5; b.lineCap = 'round'; for (let i = 0; i < 150; i++) { const x = CX + (rnd() * 2 - 1) * half, Y = top + rnd() * (bottom - top + 20), a = (x - CX) / half * .8; b.beginPath(); b.moveTo(x, Y); b.lineTo(x + Math.sin(a) * 26, Y + 24); b.stroke(); } b.restore();
     b.fillStyle = SNOW; for (const d of [-1, 1]) { b.beginPath(); b.ellipse(CX + d * (half - 17), bottom - 12, 27, 10, d * .35, 0, TAU); b.fill(); }
   }
 
@@ -54,7 +54,7 @@ window.Scene = (function () {
     g.fillStyle = free ? c2 : '#1c3f4b'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
     g.fillStyle = free ? c : '#2a5360'; g.beginPath(); g.arc(x - r * .07, y - r * .08, r * .88, 0, TAU); g.fill();
     g.fillStyle = free ? 'rgba(255,255,255,.6)' : 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(x - r * .45, y - r * .55, r * .24, r * .13, -.7, 0, TAU); g.fill();
-    g.font = `${free ? 64 : 42}px Titan`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = free ? NAVY : '#7fa0a8'; if (free) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeText(b.number, x, y + 4); } g.fillText(b.number, x, y + 4);
+    g.font = `${b.row ? (free ? 66 : 50) : (free ? 88 : 62)}px Titan`; g.textAlign = 'center'; g.textBaseline = 'middle'; const str = RING[b.row] + b.number; g.fillStyle = free ? NAVY : '#8fb0b8'; if (free) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 10; g.strokeText(str, x, y + 5); } g.fillText(str, x, y + 5);
   }
   function peak(x, y, open, tilt, scale = 1) {
     g.save(); g.translate(x, y); g.rotate(tilt); g.scale(scale, scale);
@@ -67,9 +67,9 @@ window.Scene = (function () {
   function burst(x, y, colors, n, power) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = power * (.3 + Math.random()); bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .4, s: 5 + Math.random() * 13, a: Math.random() * 7, w: (Math.random() - .5) * 14, c: colors[i % colors.length], t: 0, len: .9 + Math.random() * .7 }); } }
 
   function event(e) {
-    if (e.kind === 'bal') { const [x, y] = spot(e.ball); burst(x, y, [...TONE[e.ball.row], '#fff'], 34, 420); fx.push({ kind: 'punten', x, y, text: '+' + e.points, px: 60 + e.multiplier * 14, c: TONE[e.ball.row][0], t: 0, len: 1.5 }); }
+    if (e.kind === 'bal') { const [x, y] = spot(e.ball); burst(x, y, [...TONE[e.ball.row], '#fff'], 34, 420); fx.push({ kind: 'punten', x, y, text: '+' + e.points, px: 78 + e.ball.row * 14, c: TONE[e.ball.row][0], t: 0, len: 1.5 }); }
     if (e.kind === 'vrij') e.balls.forEach(b => { const [x, y] = spot(b); fx.push({ kind: 'ring', x, y, c: TONE[b.row][0], t: 0, len: .8 }); });
-    if (e.kind === 'dof' || e.kind === 'leeg') { const [x, y] = spot(e.ball); fx.push({ kind: 'ring', x, y, c: '#9fb4c4', t: 0, len: .4 }); }
+    if (e.ball && ['dof', 'leeg', 'ring'].includes(e.kind)) { const [x, y] = spot(e.ball); fx.push({ kind: 'ring', x, y, c: e.kind === 'ring' ? '#fff' : '#9fb4c4', t: 0, len: e.kind === 'ring' ? .9 : .4 }); }
     if (e.kind === 'open') fx.push({ kind: 'ring', x: CX, y: PEAK_Y - 50, c: '#ffd23f', t: 0, len: 1.3 });
     if (e.kind === 'wiebel') shake = 1.4;
     if (e.kind === 'piek' || e.kind === 'omgewaaid') { fx.push({ kind: 'val', points: e.points, t: 0, len: 1.7 }); party = e.kind === 'piek' ? 7 : 0; }
@@ -86,10 +86,10 @@ window.Scene = (function () {
     if (!s?.fallen) {
       if (open) { g.save(); g.translate(CX, PEAK_Y - 50); g.rotate(time * .25); g.fillStyle = 'rgba(255,222,110,.2)'; for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.beginPath(); g.moveTo(-9, -44); g.lineTo(-24, -165); g.lineTo(24, -165); g.lineTo(9, -44); g.fill(); } g.restore(); }
       peak(CX, PEAK_Y, open, Math.sin(time * 16) * shake * .22 + (s?.wobble ? .16 : 0) + sway * .008);
-      if (s) tag(open ? 'Roos 200' : 'Piek zit vast', CX + (open ? 190 : 205), PEAK_Y - 52, open ? 42 : 27, open ? '#ffd23f' : '#33487a', open ? NAVY : '#b9c9e6');
+      if (s) tag(open ? 'Roos 200' : 'Piek zit vast', CX + (open ? 196 : 205), PEAK_Y - 52, open ? 42 : 27, open ? '#ffd23f' : '#33487a', open ? NAVY : '#b9c9e6');
     }
     for (const b of balls) { const [x, y] = spot(b); if (b.gone) { g.strokeStyle = 'rgba(200,230,220,.35)'; g.lineWidth = 4; g.beginPath(); g.arc(x, y - R + 4, 7, 0, TAU); g.stroke(); continue; } bauble(x + sway * b.row * .5, y, b, !s || Engine.isFree(s, b)); }
-    if (s) Engine.VALUE.forEach((v, row) => tag(String(v), CX - Engine.ROWS[row] * PITCH / 2 - 84, BASE - row * ROW, 36, TONE[row][0], NAVY));
+    if (s) Engine.VALUE.forEach((v, row) => tag(`${KIND[row]} ${v}`, CX - Engine.ROWS[row] * PITCH / 2 - 132, BASE - row * ROW, 34, TONE[row][0], NAVY));
     for (const p of bits) { p.t += dt; p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.globalAlpha = Math.max(0, 1 - p.t / p.len); g.fillStyle = p.c; g.beginPath(); g.moveTo(-p.s, p.s * .5); g.lineTo(p.s * .8, p.s * .3); g.lineTo(0, -p.s); g.fill(); g.restore(); }
     bits = bits.filter(p => p.t < p.len);
     for (const f of fx) {
@@ -104,6 +104,6 @@ window.Scene = (function () {
   function label(str, x, y, px, c) { g.font = `${px}px Titan`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = NAVY; g.lineWidth = px * .26; g.strokeText(str, x, y); g.fillStyle = c; g.fillText(str, x, y); }
   const demo = Engine.ROWS.flatMap((n, row) => Array.from({ length: n }, (_, col) => ({ row, col, number: 0 }))).map((b, i) => ({ ...b, number: Board.ORDER[i] }));
   // Waar klik je op: een bal, de piek of niets
-  function target(cx, cy, s) { const r = cv.getBoundingClientRect(), x = (cx - r.left - ox) / k, y = (cy - r.top - oy) / k; if (Math.hypot(x - CX, y - (PEAK_Y - 60)) < 90) return { number: 25, multiplier: 2 }; const b = s.balls.find(b => { const [X, Y] = spot(b); return Math.hypot(X - x, Y - y) < R + 8; }); return b && { number: b.number, multiplier: 1 }; }
+  function target(cx, cy, s) { const r = cv.getBoundingClientRect(), x = (cx - r.left - ox) / k, y = (cy - r.top - oy) / k; if (Math.hypot(x - CX, y - (PEAK_Y - 60)) < 90) return { number: 25, multiplier: 2 }; const b = s.balls.find(b => { const [X, Y] = spot(b); return Math.hypot(X - x, Y - y) < R + 8; }); return b && { number: b.number, multiplier: b.row + 1 }; }
   return { init, draw, event, clear, target };
 })();

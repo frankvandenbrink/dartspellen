@@ -6,7 +6,7 @@ function play(list) {
   while (!s.result && turns < 3000) {
     while (s.phase === 'gooien') {
       const free = s.balls.filter(b => E.isFree(s, b)).sort((a, b) => b.row - a.row);
-      const aim = E.peakOpen(s) ? { number: 25, multiplier: 2 } : { number: free[0].number, multiplier: 1 }, p = B.scatter(B.pointFor(aim), HAND[list[s.turn][0]]); E.throwDart(s, B.segmentAt(p.x, p.y));
+      const aim = E.peakOpen(s) ? { number: 25, multiplier: 2 } : { number: free[0].number, multiplier: list[s.turn][1] === 'makkelijk' ? 1 : free[0].row + 1 }, p = B.scatter(B.pointFor(aim), HAND[list[s.turn][0]]); E.throwDart(s, B.segmentAt(p.x, p.y));
     }
     E.nextPlayer(s); turns++;
   }

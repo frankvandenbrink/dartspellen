@@ -27,6 +27,7 @@ window.Sound = (function () {
     bal(row = 0) { glass(9 + row * 2, .1); [0, 4, 7].forEach((n, i) => bell(523 * 2 ** ((n + row * 2) / 12), .7, .32, .18 + i * .07)); },
     vrij() { bell(1568, .5, .2, .45); bell(2093, .6, .2, .55); },
     dof() { tone('triangle', 260, 180, .14, .4, .1); noise(.08, 700, 300, .4, .1); },
+    ring() { bell(698, .3, .3, .1); bell(659, .45, .3, .22); },
     open() { [659, 784, 988, 1319].forEach((f, i) => bell(f, 1, .34, .3 + i * .1)); },
     vast() { tone('triangle', 330, 311, .16, .35, .1); tone('triangle', 247, 233, .24, .35, .26); },
     wiebel() { for (let i = 0; i < 7; i++) bell(i % 2 ? 880 : 932, .3, .3 * (1 - i * .1), .1 + i * .11); },

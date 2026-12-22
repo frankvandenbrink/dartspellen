@@ -10,10 +10,10 @@
   const who = i => s.players[i].name;
 
   function sideSetup() {
-    return `<h1>De Piek</h1><p>Gooi de ballen uit de boom, van onder naar boven. Een bal komt vrij als er een vlak eronder weg is. Wie de piek eraf gooit, krijgt 200 punten.</p>
+    return `<h1>De Piek</h1><p>Gooi de boom leeg, van onder naar boven. Onderin telt elke treffer, daarboven een dubbel, dan een triple. De roos haalt de piek eraf voor 200 punten.</p>
       <form id="setup"><div class="names">${players.map((p, i) => `<div><input data-name="${i}" value="${esc(p.name)}" maxlength="14" aria-label="Naam van speler ${i + 1}"><select data-level="${i}" aria-label="Niveau van speler ${i + 1}"><option value="normaal"${p.level === 'normaal' ? ' selected' : ''}>Normaal</option><option value="makkelijk"${p.level === 'makkelijk' ? ' selected' : ''}>Makkelijk</option></select></div>`).join('')}</div>
       <div class="row"><button type="button" class="btn quiet" data-act="add"${players.length > 5 ? ' disabled' : ''}>Speler erbij</button><button type="button" class="btn quiet" data-act="remove"${players.length < 2 ? ' disabled' : ''}>Speler eraf</button></div>
-      <p>Op Makkelijk telt het vak ernaast voor de helft, en valt de piek al bij één keer 25.</p><div class="spacer"></div>${linkForm()}
+      <p>Op Makkelijk telt elke ring, de verkeerde voor de helft. De piek valt al bij één keer 25.</p><div class="spacer"></div>${linkForm()}
       <button class="btn go">Start het spel</button></form>`;
   }
   const list = () => { const top = Math.max(...s.players.map(p => p.points)); return `<ol class="score">${s.players.map((p, i) => `<li class="${i === s.turn && !s.result ? 'now' : ''}"><span>${esc(p.name)}${p.peaks ? `<i>${p.peaks} ${p.peaks > 1 ? 'pieken' : 'piek'}</i>` : ''}</span><b class="${top && p.points === top ? 'top' : ''}">${p.points}</b></li>`).join('')}</ol>`; };
@@ -35,12 +35,13 @@
   function handle(events) {
     for (const e of events || []) {
       Scene.event(e);
-      if (e.kind === 'bal') Sound.play('bal', e.ball.row);
+      if (e.kind === 'bal') Sound.play('bal', e.ball.row * 2);
       if (e.kind === 'vrij') Sound.play('vrij');
       if (e.kind === 'open') { Sound.play('open'); shout('De piek is vrij!', 'Roos in één keer, of twee keer 25.', 3.2); }
       if (e.kind === 'dof') { Sound.play('dof'); shout('Nog niet vrij', 'Gooi eerst een bal eronder weg.', 1.8); }
+      if (e.kind === 'ring') { Sound.play('ring'); shout('Bijna!', `Hier heb je ${['', 'een dubbel', 'een triple'][e.ball.row]} ${e.ball.number} voor nodig.`, 2.4); }
       if (e.kind === 'leeg' || e.kind === 'mis') Sound.play('dof');
-      if (e.kind === 'vast') { Sound.play('vast'); shout('De piek zit vast', 'Eerst moet er een bal van 50 af.', 2.2); }
+      if (e.kind === 'vast') { Sound.play('vast'); shout('De piek zit vast', 'Eerst moet er een triple uit de top.', 2.2); }
       if (e.kind === 'wiebel') { Sound.play('wiebel'); shout('Hij wiebelt!', 'Nog één keer 25 en hij valt.', 2.6); }
       if (e.kind === 'piek') { Sound.play('piek'); shout('De piek!', `200 punten voor ${who(e.player)}.`, 5); }
       if (e.kind === 'omgewaaid') { Sound.play('omgewaaid'); shout('Omgewaaid', 'De piek viel vanzelf. Geen punten.', 3); }
@@ -56,7 +57,7 @@
   }
   function takeout() { if (s && !s.result && s.phase === 'ophalen') { past.push(JSON.stringify(s)); Sound.play('beurt'); handle(Engine.nextPlayer(s)); render(); } }
   function undo() { if (!past.length) return; do s = JSON.parse(past.pop()); while (s.phase === 'ophalen' && past.length); Scene.clear(); $('#shout').innerHTML = ''; render(); }
-  function start() { Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); past = []; s = Engine.newGame(players.map((p, i) => ({ name: p.name.trim() || 'Speler ' + (i + 1), level: p.level }))); Sound.play('boom'); shout('Boom 1', 'Begin met de onderste rij.', 3); render(); }
+  function start() { Sound.wake(); if (status === 'verbonden' && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); Scene.clear(); past = []; s = Engine.newGame(players.map((p, i) => ({ name: p.name.trim() || 'Speler ' + (i + 1), level: p.level }))); Sound.play('boom'); shout('Boom 1', 'Begin met de singles onderin.', 3); render(); }
 
   /* Verbinding met het echte bord */
   let status = 'zoeken', link = null, address = BoardLink.address();
