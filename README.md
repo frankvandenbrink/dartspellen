@@ -1,12 +1,13 @@
 # Dartspellen
 
-Vijf eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
+Zes eigen dartspellen voor op een scherm naast het bord. Ze lezen je worpen uit via de Board Manager van Autodarts die lokaal draait, en werken ook zonder bord met nepdarts.
 
 | Spel | Spelers | Waar het om gaat |
 |---|---|---|
 | [Wereldbord](wereldbord/LEESMIJ.md) | 2 tot 4, tegen elkaar | Verover twintig landen, elk met een eigen nummer op het bord |
 | [Zombies op het bord](zombies/LEESMIJ.md) | 1 tot 6, als team | Elke beurt drie zombies erbij: houd ze samen weg bij het huis |
 | [Kaasalarm](kaasalarm/LEESMIJ.md) | 1 tot 6, als team | Klim door een grachtenpand omhoog, langs de rollende kazen, en versla de rat |
+| [Rondje Raak](rondje-raak/LEESMIJ.md) | 1 of 2 | Race met controllers of toetsenbord over de bartafel. Het dartdeel volgt nog |
 | [Eendenjacht](eendenjacht/LEESMIJ.md) | 1 tot 6, om de punten | Raak het nummer van de eend voordat hij wegvliegt |
 | [De Piek](de-piek/LEESMIJ.md) | 1 tot 6, tegen elkaar | Gooi de ballen uit de kerstboom en pak de piek voor 200 punten |
 
