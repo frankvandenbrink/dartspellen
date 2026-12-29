@@ -6,6 +6,7 @@
 @font-face { font-family: Bowlby; src: url(zombies/fonts/bowlby.woff2) format('woff2'); }
 @font-face { font-family: Titan; src: url(de-piek/fonts/titan.woff2) format('woff2'); }
 @font-face { font-family: Shrikhand; src: url(rondje-raak/fonts/shrikhand.woff2) format('woff2'); }
+@font-face { font-family: Bagel; src: url(natte-voeten/fonts/bagel.woff2) format('woff2'); }
 @font-face { font-family: Oleo; src: url(kaasalarm/fonts/oleo.woff2) format('woff2'); }
 * { box-sizing: border-box; margin: 0; }
 html { font-size: clamp(11px, min(.9vw, 1.6vh), 40px); }
@@ -19,17 +20,19 @@ h2 { font-size: 4.6rem; line-height: 1; } p { font-size: 1.6rem; margin-top: .7r
 .s { background-image: url(start/de-piek.jpg); background-size: 170%; background-position: 4% 0; color: #fff; } .s div { background: #b7203f; } .s h2 { font: 4rem/1 Titan, sans-serif; }
 .k { background-image: url(start/kaasalarm.jpg); background-size: 172%; background-position: 14% 0; color: #fff8e6; } .k div { background: #17463b; } .k h2 { font: 700 5.4rem/.85 Oleo, serif; color: #ffc93c; }
 .w h2, .z h2, .e h2, .s h2 { font-size: min(4.4rem, 3.5vw); } .w, .z, .e, .s { background-size: auto 135%; }
-.r { grid-column: span 5; background-image: url(start/rondje-raak.jpg); background-size: cover; background-position: 100% 0; color: #15191b; } .r div { background: #ffc72e; } .r h2 { font: 5rem/1 Shrikhand, serif; }
-.k { grid-column: span 4; }
+.r { background-image: url(start/rondje-raak.jpg); background-size: cover; background-position: 100% 0; color: #15191b; } .r div { background: #ffc72e; } .r h2 { font: 5rem/1 Shrikhand, serif; }
+.r h2, .k h2 { font-size: min(4.6rem, 3.5vw); }
+.n { background-image: url(start/natte-voeten.jpg); background-size: auto 135%; background-position: 62% 100%; color: #1d2b2a; } .n div { background: #a9e08c; } .n h2 { font: min(4.6rem, 3.5vw)/1 Bagel, sans-serif; }
 .h { justify-content: center; align-items: center; text-align: center; background: #13233b; color: #fff; } .h h2 { font-size: 5rem; font-weight: 850; font-stretch: 80%; color: #ffd23f; }
 a:focus-visible, a:hover { outline: .7rem solid #c9342c; outline-offset: -.7rem; }
-@media (max-width: 700px) { body { grid-template: repeat(7, 1fr) / 1fr; } a, .r, .k { grid-column: 1; } a { padding: 1rem; } }
+@media (max-width: 700px) { body { grid-template: repeat(8, 1fr) / 1fr; } a { grid-column: 1; } a { padding: 1rem; } }
 </style></head><body>
 <a class="w" href="wereldbord/index.html"><div><h2>Wereldbord</h2><p>Verover de wereld. 2 tot 4 spelers, tegen elkaar.</p></div></a>
 <a class="z" href="zombies/index.html"><div><h2>Zombies</h2><p>Verdedig het huis. 1 tot 6 spelers, samen.</p></div></a>
 <a class="e" href="eendenjacht/index.html"><div><h2>Eendenjacht</h2><p>Schiet ze uit de lucht. 1 tot 6 spelers.</p></div></a>
 <a class="s" href="de-piek/index.html"><div><h2>De Piek</h2><p>Gooi de kerstboom leeg. 1 tot 6 spelers.</p></div></a>
-<a class="r" href="rondje-raak/index.html"><div><h2>Rondje Raak</h2><p>Race met controllers over de bartafel. 1 of 2 spelers.</p></div></a>
+<a class="r" href="rondje-raak/index.html"><div><h2>Rondje Raak</h2><p>Race met controllers. 1 of 2 spelers.</p></div></a>
+<a class="n" href="natte-voeten/index.html"><div><h2>Natte Voeten</h2><p>Pluk klaver met controllers. 1 of 2 spelers.</p></div></a>
 <a class="k" href="kaasalarm/index.html"><div><h2>Kaasalarm</h2><p>Versla de rat op zolder. 1 tot 6 spelers, samen.</p></div></a>
 <a class="h" href="highscores.html"><h2>Highscores</h2><p>Ranglijsten en bewaarde spelers</p></a>
 </body></html>
