@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rondje Raak</title>
+<link rel="stylesheet" href="../gedeeld/spelers.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="menu">
+<main class="bar">
+  <h1 class="sign">Rondje Raak</h1>
+  <div class="field"><canvas id="table"></canvas><canvas id="race" role="img" aria-label="Racebaan op een bartafel, van bovenaf gezien"></canvas><div class="shout" id="shout" aria-live="polite"></div></div>
+  <div class="hud" id="hud"></div>
+  <div class="touch" id="touch"><button data-t="left" aria-label="Naar links">◀</button><button data-t="right" aria-label="Naar rechts">▶</button><button data-t="use">Gooi</button><button data-t="drift">Drift</button></div>
+</main>
+<aside class="side" id="side"></aside>
+<script src="js/engine.js"></script>
+<script src="js/input.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/scene.js"></script>
+<script src="../gedeeld/spelers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
